@@ -101,8 +101,16 @@ current as of 2026-07-30, see `gradle/libs.versions.toml`.
 
 ### What exists
 - `launcher/` — the real launcher. `HomeActivity` (singleTask HOME activity) +
-  `HomeViewModel` driving a four-state surface: Idle / Search / Drawer /
-  Settings. Back always collapses to Idle and can never exit.
+  `HomeViewModel` driving a five-state surface: Idle / Search / Drawer /
+  Settings / VersePriorities. Back always collapses to Idle and can never exit.
+- `verse/` — the verse system. `VerseSelector` (pure Kotlin, unit tested),
+  corpus models, and the home-screen `VerseBlock`.
+- `data/verse/` — `BibleTextSource` (asset import + read-only queries),
+  Room `verse_corpus` / `verse_history`, and `VerseRepository`.
+- Bundled Bible: World English Bible, 31,095 verses, as a pre-built SQLite
+  asset with an FTS4 index. Built by `tools/build_bible_db.py`. See LICENSES.md.
+- Curated corpus: 816 verses (STRUGGLE 451 / POPULAR 173 / CORE 192), 36 per
+  struggle tag. Built and reference-validated by `tools/build_verse_corpus.py`.
 - `launcher/search/AppMatcher.kt` — five-tier ranked search, pure Kotlin, unit
   tested in `app/src/test/`.
 - `data/` — Room (`cached_apps` + `app_prefs`), DataStore settings, the
@@ -133,6 +141,22 @@ current as of 2026-07-30, see `gradle/libs.versions.toml`.
 - **`LauncherApps`, not `PackageManager`**, so work-profile apps appear at all.
   The `LauncherApps.Callback` is registered in `ObeyApplication`, not the
   Activity, so installs are picked up without the launcher being restarted.
+- **The Bible is NOT in Room.** It ships pre-built with an FTS4 virtual table
+  and is opened read-only via `SQLiteDatabase`. Room would fight both the
+  pre-population and the virtual table for no benefit.
+- **Corpus and Bible are separate.** `corpus.json` holds references and tags
+  only; the text always comes from `bible.db`. That is what makes adding KJV or
+  BSB a pure data change with no schema migration and no re-curation.
+- **Onboarding is gated on `onboardingComplete`, never on launcher status.**
+  Gating on "are we the default launcher" made the skip button dead, because
+  skipping changed nothing about the condition being tested.
+- **Verse selection is deterministic per rotation bucket**, seeded from
+  (year, dayOfYear, hourBucket). The same verse survives process restarts
+  inside a bucket, and history is only written when the bucket actually
+  advances — otherwise every recomposition would log a showing.
+- **Rotation defaults to 3h, not hourly.** At hourly, three struggle tags
+  (~108 verses) cannot satisfy a 14-day cooldown at 55% STRUGGLE weight, and
+  the pool fallback fires constantly. The unit tests encode both cases.
 
 ## The `:spike` module — THROWAWAY
 `spike/` is a standalone test app (`com.obey.spike`, installs alongside the real

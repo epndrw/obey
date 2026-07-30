@@ -3,6 +3,7 @@ package com.obey.app.data
 import android.content.Context
 import com.obey.app.data.apps.AppRepository
 import com.obey.app.data.settings.SettingsRepository
+import com.obey.app.data.verse.VerseRepository
 import com.obey.app.data.weather.NullWeatherProvider
 import com.obey.app.data.weather.WeatherProvider
 import kotlinx.coroutines.CoroutineScope
@@ -26,6 +27,14 @@ class AppContainer(private val context: Context) {
     val settingsRepository: SettingsRepository by lazy { SettingsRepository(context) }
 
     val weatherProvider: WeatherProvider by lazy { NullWeatherProvider() }
+
+    val verseRepository: VerseRepository by lazy {
+        VerseRepository(
+            context = context.applicationContext,
+            dao = database.verseDao(),
+            settings = settingsRepository,
+        )
+    }
 
     val appRepository: AppRepository by lazy {
         AppRepository(

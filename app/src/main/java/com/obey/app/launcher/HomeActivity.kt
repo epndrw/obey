@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.obey.app.ObeyApplication
 import com.obey.app.R
 import com.obey.app.settings.SettingsScreen
+import com.obey.app.settings.VersePrioritiesScreen
 import com.obey.app.theme.ObeyTheme
 
 /**
@@ -89,6 +90,10 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
     val autoLaunchSingle by viewModel.autoLaunchSingleResult.collectAsStateWithLifecycle()
     val doubleTapToLock by viewModel.doubleTapToLock.collectAsStateWithLifecycle()
     val message by viewModel.transientMessage.collectAsStateWithLifecycle()
+    val onboardingComplete by viewModel.onboardingComplete.collectAsStateWithLifecycle()
+    val verse by viewModel.verse.collectAsStateWithLifecycle()
+    val verseSettings by viewModel.verseSettings.collectAsStateWithLifecycle()
+    val rawWeights by viewModel.rawWeights.collectAsStateWithLifecycle()
 
     // Re-read on every resume: both can change while we're in the background.
     val isDefaultLauncher = remember(resumeTick) { DefaultLauncher.isDefault(context) }
@@ -114,12 +119,19 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
     // "finish the activity" behaviour can never run.
     BackHandler(enabled = true) { viewModel.returnToIdle() }
 
-    if (!isDefaultLauncher) {
-        SetAsDefaultScreen(
-            onSetDefault = { roleLauncher.launch(DefaultLauncher.requestIntent(context)) },
-            onSkip = { viewModel.markOnboardingSeen() },
-        )
-        return
+    // Gate on onboarding completion, NOT on launcher status. Gating on the
+    // latter made "Not now" a dead button: skipping left the user on the same
+    // screen forever because nothing about being default had changed.
+    when (onboardingComplete) {
+        null -> return // DataStore not read yet; show nothing rather than flash.
+        false -> {
+            OnboardingFlow(
+                isDefaultLauncher = isDefaultLauncher,
+                onFinish = viewModel::completeOnboarding,
+            )
+            return
+        }
+        else -> Unit
     }
 
     sheetTarget?.let { target ->
@@ -139,6 +151,7 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
             now = now,
             temperature = temperature,
             favourites = favourites,
+            verse = verse,
             onAppClick = viewModel::launch,
             onAppLongClick = viewModel::showActions,
             onOpenSettings = viewModel::openSettings,
@@ -186,7 +199,22 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
             onGrantDeviceAdmin = {
                 deviceAdminLauncher.launch(ScreenLock.requestIntent(context))
             },
+            onOpenVersePriorities = viewModel::openVersePriorities,
             onClose = viewModel::returnToIdle,
+        )
+
+        HomeMode.VersePriorities -> VersePrioritiesScreen(
+            weights = rawWeights,
+            struggles = verseSettings.struggleTags,
+            rotation = verseSettings.rotation,
+            cooldown = verseSettings.cooldown,
+            perSurfaceCooldown = verseSettings.perSurfaceCooldown,
+            onWeightsChange = viewModel::setWeights,
+            onStrugglesChange = viewModel::setStruggleTags,
+            onRotationChange = viewModel::setRotation,
+            onCooldownChange = viewModel::setCooldown,
+            onPerSurfaceChange = viewModel::setPerSurfaceCooldown,
+            onClose = viewModel::openSettings,
         )
     }
 }

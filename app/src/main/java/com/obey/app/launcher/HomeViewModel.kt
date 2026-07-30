@@ -9,9 +9,16 @@ import com.obey.app.data.AppContainer
 import com.obey.app.data.apps.AppItem
 import com.obey.app.data.apps.AppRepository
 import com.obey.app.data.settings.SettingsRepository
+import com.obey.app.data.verse.DisplayVerse
+import com.obey.app.data.verse.VerseRepository
 import com.obey.app.data.weather.Temperature
 import com.obey.app.data.weather.WeatherProvider
 import com.obey.app.launcher.search.AppMatcher
+import com.obey.app.verse.CooldownWindow
+import com.obey.app.verse.PoolWeights
+import com.obey.app.verse.RotationInterval
+import com.obey.app.verse.VerseSettings
+import com.obey.app.verse.VerseSurface
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +29,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
+import java.time.ZoneId
 
 /** What the home surface is currently showing. */
 sealed interface HomeMode {
@@ -29,11 +37,13 @@ sealed interface HomeMode {
     data object Search : HomeMode
     data object Drawer : HomeMode
     data object Settings : HomeMode
+    data object VersePriorities : HomeMode
 }
 
 class HomeViewModel(
     private val appRepository: AppRepository,
     private val settingsRepository: SettingsRepository,
+    private val verseRepository: VerseRepository,
     weatherProvider: WeatherProvider,
 ) : ViewModel() {
 
@@ -87,6 +97,31 @@ class HomeViewModel(
     val doubleTapToLock: StateFlow<Boolean> = settingsRepository.doubleTapToLock
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    val onboardingComplete: StateFlow<Boolean?> = settingsRepository.onboardingComplete
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val verseSettings: StateFlow<VerseSettings> = settingsRepository.verseSettings
+        .stateIn(viewModelScope, SharingStarted.Eagerly, VerseSettings())
+
+    val rawWeights: StateFlow<PoolWeights> = settingsRepository.rawWeights
+        .stateIn(viewModelScope, SharingStarted.Eagerly, PoolWeights())
+
+    private val _verse = MutableStateFlow<DisplayVerse?>(null)
+    val verse: StateFlow<DisplayVerse?> = _verse.asStateFlow()
+
+    init {
+        // Recompute whenever the rotation bucket ticks over. `now` already emits
+        // on minute boundaries, so this costs nothing extra.
+        viewModelScope.launch {
+            combine(now, settingsRepository.verseSettings) { instant, settings ->
+                instant to settings
+            }.collect { (instant, _) ->
+                val millis = instant.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                _verse.value = verseRepository.currentVerse(VerseSurface.HOME, millis)
+            }
+        }
+    }
+
     // ---- navigation --------------------------------------------------------
 
     fun openSearch() {
@@ -100,6 +135,41 @@ class HomeViewModel(
 
     fun openSettings() {
         _mode.value = HomeMode.Settings
+    }
+
+    fun openVersePriorities() {
+        _mode.value = HomeMode.VersePriorities
+    }
+
+    // ---- verse settings ----------------------------------------------------
+
+    fun setWeights(weights: PoolWeights) = viewModelScope.launch {
+        settingsRepository.setWeights(weights)
+        verseRepository.invalidate()
+    }
+
+    fun setStruggleTags(tags: List<String>) = viewModelScope.launch {
+        settingsRepository.setStruggleTags(tags)
+        verseRepository.invalidate()
+    }
+
+    fun setRotation(interval: RotationInterval) = viewModelScope.launch {
+        settingsRepository.setRotationHours(interval.hours)
+    }
+
+    fun setCooldown(window: CooldownWindow) = viewModelScope.launch {
+        settingsRepository.setCooldownDays(window.days)
+    }
+
+    fun setPerSurfaceCooldown(enabled: Boolean) = viewModelScope.launch {
+        settingsRepository.setPerSurfaceCooldown(enabled)
+    }
+
+    fun completeOnboarding(struggles: List<String>, themeId: String) = viewModelScope.launch {
+        settingsRepository.setStruggleTags(struggles)
+        settingsRepository.setThemeId(themeId)
+        settingsRepository.setOnboardingComplete(true)
+        verseRepository.invalidate()
     }
 
     /** Back / Escape / a launch all funnel through here. */
@@ -179,6 +249,7 @@ class HomeViewModel(
                 HomeViewModel(
                     appRepository = container.appRepository,
                     settingsRepository = container.settingsRepository,
+                    verseRepository = container.verseRepository,
                     weatherProvider = container.weatherProvider,
                 )
             }

@@ -1,11 +1,63 @@
 <resources>
     <string name="app_name">Obey</string>
 
-    <!-- Set-as-default onboarding -->
-    <string name="onboarding_title">Make Obey your home screen</string>
-    <string name="onboarding_body">Obey replaces your home screen with plain text and quiet space. No icons, no badges, no feeds. The space at the bottom is for Scripture.\n\nYou can switch back to your old launcher at any time in Settings.</string>
-    <string name="onboarding_set_default">Set as default</string>
-    <string name="onboarding_later">Not now</string>
+    <!-- Onboarding -->
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_finish">Done</string>
+    <string name="onboarding_intro_headline">A quieter home screen</string>
+    <string name="onboarding_intro_body">Obey replaces your home screen with plain text and empty space, and gives the space back to Scripture.</string>
+    <string name="onboarding_struggles_headline">What do you want help with?</string>
+    <string name="onboarding_struggles_body">Choose three. The order you tap them is the order they matter.</string>
+    <string name="onboarding_pick_three">Choose %1$d of 3</string>
+    <string name="onboarding_theme_headline">How should it look?</string>
+    <string name="onboarding_theme_body">More options are coming. You can change this whenever you like.</string>
+    <string name="theme_default">Paper — white and near-black</string>
+    <string name="theme_ink">Ink — inverted</string>
+    <string name="onboarding_permissions_headline">A few permissions</string>
+    <string name="onboarding_permissions_body">Each one is optional. Obey works without them; some parts just stay quiet.</string>
+    <string name="permission_home_title">Be your home screen</string>
+    <string name="permission_home_reason">Without this, pressing Home opens your old launcher instead of Obey.</string>
+    <string name="permission_notifications_title">Send notifications</string>
+    <string name="permission_notifications_reason">Used only to place a verse in your notification shade. Nothing else.</string>
+    <string name="permission_allow">Allow</string>
+    <string name="permission_granted">Already allowed</string>
+
+    <!-- Struggles -->
+    <string name="struggle_lust_and_purity">Lust and purity</string>
+    <string name="struggle_anxiety_and_fear">Anxiety and fear</string>
+    <string name="struggle_anger">Anger</string>
+    <string name="struggle_loneliness">Loneliness</string>
+    <string name="struggle_doubt">Doubt</string>
+    <string name="struggle_pride">Pride</string>
+    <string name="struggle_laziness_and_discipline">Laziness and discipline</string>
+    <string name="struggle_comparison_and_envy">Comparison and envy</string>
+    <string name="struggle_addiction">Addiction</string>
+    <string name="struggle_bitterness_and_forgiveness">Bitterness and forgiveness</string>
+    <string name="struggle_grief">Grief</string>
+    <string name="struggle_money_and_greed">Money and greed</string>
+    <string name="struggle_identity_and_purpose">Identity and purpose</string>
+    <string name="struggle_discouragement">Discouragement</string>
+
+    <!-- Verse priorities -->
+    <string name="verse_settings_title">Verse priorities</string>
+    <string name="verse_settings_body">How often each kind of verse appears. These always add up to one whole, so raising one lowers the others. Changes apply at the next rotation, not to the verse on screen now.</string>
+    <string name="pool_struggle">Your struggles</string>
+    <string name="pool_popular">Well-known verses</string>
+    <string name="pool_core">Foundational truth</string>
+    <string name="verse_settings_struggles">Your struggles, in order</string>
+    <string name="verse_settings_struggles_body">Tap to remove. Tap an unselected one to add it to the end. Three at a time.</string>
+    <string name="verse_settings_rotation">Change verse every</string>
+    <string name="verse_settings_cooldown">Don\'t repeat a verse for</string>
+    <string name="verse_settings_per_surface">Separate cooldown per surface</string>
+    <string name="verse_settings_per_surface_body">Off means a verse seen on your home screen won\'t also appear in a notification.</string>
+    <string name="rotation_1">1 hour</string>
+    <string name="rotation_3">3 hours</string>
+    <string name="rotation_6">6 hours</string>
+    <string name="rotation_24">Once a day</string>
+    <string name="cooldown_7">7 days</string>
+    <string name="cooldown_14">14 days</string>
+    <string name="cooldown_21">21 days</string>
+    <string name="verse_settings_open">Verse priorities</string>
 
     <!-- Home -->
     <string name="home_no_favourites">Swipe up to choose your apps</string>

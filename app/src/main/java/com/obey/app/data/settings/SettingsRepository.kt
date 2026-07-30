@@ -5,7 +5,14 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.obey.app.verse.CooldownWindow
+import com.obey.app.verse.PoolWeights
+import com.obey.app.verse.RotationInterval
+import com.obey.app.verse.VerseSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -46,6 +53,78 @@ class SettingsRepository(context: Context) {
     suspend fun setFavouritesSeeded(seeded: Boolean) =
         store.edit { it[KEY_FAVOURITES_SEEDED] = seeded }.let {}
 
+    // ---- verse system ------------------------------------------------------
+
+    /** True once the 4-screen onboarding has been completed or skipped. */
+    val onboardingComplete: Flow<Boolean> =
+        store.data.map { it[KEY_ONBOARDING_COMPLETE] ?: false }
+
+    suspend fun setOnboardingComplete(complete: Boolean) =
+        store.edit { it[KEY_ONBOARDING_COMPLETE] = complete }.let {}
+
+    /** Theme id. Stubbed until the real theme options land. */
+    val themeId: Flow<String> = store.data.map { it[KEY_THEME] ?: "default" }
+
+    suspend fun setThemeId(id: String) = store.edit { it[KEY_THEME] = id }.let {}
+
+    /**
+     * Everything the [VerseSelector] needs, as one flow so a settings change
+     * can't leave the selector reading a half-updated combination.
+     */
+    val verseSettings: Flow<VerseSettings> = store.data.map { prefs ->
+        VerseSettings(
+            weights = PoolWeights(
+                struggle = prefs[KEY_WEIGHT_STRUGGLE]?.toDouble()
+                    ?: PoolWeights.DEFAULT_STRUGGLE,
+                popular = prefs[KEY_WEIGHT_POPULAR]?.toDouble()
+                    ?: PoolWeights.DEFAULT_POPULAR,
+                core = prefs[KEY_WEIGHT_CORE]?.toDouble() ?: PoolWeights.DEFAULT_CORE,
+            ).normalised(),
+            cooldown = CooldownWindow.fromDays(
+                prefs[KEY_COOLDOWN_DAYS] ?: CooldownWindow.DEFAULT.days,
+            ),
+            rotation = RotationInterval.fromHours(
+                prefs[KEY_ROTATION_HOURS] ?: RotationInterval.DEFAULT.hours,
+            ),
+            perSurfaceCooldown = prefs[KEY_PER_SURFACE_COOLDOWN] ?: false,
+            struggleTags = prefs[KEY_STRUGGLE_TAGS]
+                ?.split(",")
+                ?.filter { it.isNotBlank() }
+                ?: emptyList(),
+        )
+    }
+
+    /** Stored raw (un-normalised) so the sliders can show what the user set. */
+    val rawWeights: Flow<PoolWeights> = store.data.map { prefs ->
+        PoolWeights(
+            struggle = prefs[KEY_WEIGHT_STRUGGLE]?.toDouble() ?: PoolWeights.DEFAULT_STRUGGLE,
+            popular = prefs[KEY_WEIGHT_POPULAR]?.toDouble() ?: PoolWeights.DEFAULT_POPULAR,
+            core = prefs[KEY_WEIGHT_CORE]?.toDouble() ?: PoolWeights.DEFAULT_CORE,
+        )
+    }
+
+    suspend fun setWeights(weights: PoolWeights) {
+        val normalised = weights.normalised()
+        store.edit {
+            it[KEY_WEIGHT_STRUGGLE] = normalised.struggle.toFloat()
+            it[KEY_WEIGHT_POPULAR] = normalised.popular.toFloat()
+            it[KEY_WEIGHT_CORE] = normalised.core.toFloat()
+        }
+    }
+
+    /** Ordered, highest priority first. */
+    suspend fun setStruggleTags(tags: List<String>) =
+        store.edit { it[KEY_STRUGGLE_TAGS] = tags.joinToString(",") }.let {}
+
+    suspend fun setCooldownDays(days: Int) =
+        store.edit { it[KEY_COOLDOWN_DAYS] = days }.let {}
+
+    suspend fun setRotationHours(hours: Int) =
+        store.edit { it[KEY_ROTATION_HOURS] = hours }.let {}
+
+    suspend fun setPerSurfaceCooldown(enabled: Boolean) =
+        store.edit { it[KEY_PER_SURFACE_COOLDOWN] = enabled }.let {}
+
     suspend fun setAutoLaunchSingleResult(enabled: Boolean) =
         store.edit { it[KEY_AUTO_LAUNCH] = enabled }.let {}
 
@@ -60,5 +139,14 @@ class SettingsRepository(context: Context) {
         val KEY_DOUBLE_TAP_LOCK = booleanPreferencesKey("double_tap_to_lock")
         val KEY_ONBOARDING_SEEN = booleanPreferencesKey("onboarding_seen")
         val KEY_FAVOURITES_SEEDED = booleanPreferencesKey("favourites_seeded")
+        val KEY_ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
+        val KEY_THEME = stringPreferencesKey("theme_id")
+        val KEY_STRUGGLE_TAGS = stringPreferencesKey("struggle_tags")
+        val KEY_WEIGHT_STRUGGLE = floatPreferencesKey("weight_struggle")
+        val KEY_WEIGHT_POPULAR = floatPreferencesKey("weight_popular")
+        val KEY_WEIGHT_CORE = floatPreferencesKey("weight_core")
+        val KEY_COOLDOWN_DAYS = intPreferencesKey("cooldown_days")
+        val KEY_ROTATION_HOURS = intPreferencesKey("rotation_hours")
+        val KEY_PER_SURFACE_COOLDOWN = booleanPreferencesKey("per_surface_cooldown")
     }
 }

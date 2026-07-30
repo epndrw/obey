@@ -25,7 +25,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.obey.app.R
 import com.obey.app.data.apps.AppItem
+import com.obey.app.data.verse.DisplayVerse
 import com.obey.app.data.weather.Temperature
+import com.obey.app.verse.VerseBlock
 import com.obey.app.theme.AppListItemStyle
 import com.obey.app.theme.OverlayLineStyle
 import com.obey.app.theme.WordmarkStyle
@@ -52,6 +54,7 @@ fun IdleHome(
     now: LocalDateTime,
     temperature: Temperature?,
     favourites: List<AppItem>,
+    verse: DisplayVerse?,
     onAppClick: (AppItem) -> Unit,
     onAppLongClick: (AppItem) -> Unit,
     onOpenSettings: () -> Unit,
@@ -86,13 +89,17 @@ fun IdleHome(
                 .padding(horizontal = HORIZONTAL_MARGIN),
         )
 
-        VersePlaceholder(
+        // The bottom third: the reason the layout leaves this space empty.
+        Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = HORIZONTAL_MARGIN),
-        )
+                .padding(horizontal = HORIZONTAL_MARGIN, vertical = 16.dp),
+            contentAlignment = Alignment.BottomStart,
+        ) {
+            VerseBlock(verse = verse)
+        }
     }
 }
 
@@ -227,14 +234,3 @@ fun AppRow(
     }
 }
 
-/**
- * The bottom third stays empty.
- *
- * TODO(prompt-3): render the daily verse here. This is the reason the whole
- * layout leaves a third of the screen unused -- do not fill it with anything
- * else.
- */
-@Composable
-private fun VersePlaceholder(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.wrapContentHeight())
-}
