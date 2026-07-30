@@ -95,9 +95,6 @@ If you ever find yourself reaching for AccessibilityService, stop and tell me.
   of them are already declared so later phases don't need to touch build files.
 
 ## Known gaps in this scaffold
-- `gradle/wrapper/gradle-wrapper.jar` (the small binary bootstrap file
-  `./gradlew` needs to run) is not yet included — ask before fetching it, or
-  let Android Studio regenerate it on first open.
 - No launcher icon has been designed. `ic_launcher_foreground.xml` is a plain
   placeholder ring, not final branding.
 - A geometric sans font (e.g. "Outfit" or "Space Grotesk", both SIL Open Font
