@@ -78,10 +78,25 @@ If you ever find yourself reaching for AccessibilityService, stop and tell me.
   dependency rather than assuming training knowledge is current — see
   `gradle/libs.versions.toml` for what's pinned now and when it was checked.
 
+## Build gotchas learned the hard way (don't re-break these)
+- **compileSdk is 37, not 36.** `androidx.core:core-ktx:1.19.0` and
+  `androidx.lifecycle:*:2.11.0` refuse to compile against 36. minSdk 26 and
+  targetSdk 36 are unchanged — compileSdk only widens the APIs available at
+  compile time and does not alter runtime behaviour. Don't "fix" this back to 36
+  unless you also downgrade AndroidX by roughly nine months.
+- **Do not apply `org.jetbrains.kotlin.android`.** AGP 9 compiles Kotlin
+  natively and hard-errors if that plugin is present. The Compose compiler
+  plugin (`org.jetbrains.kotlin.plugin.compose`) is still applied separately.
+- **No `--` inside XML comments.** It is illegal XML and the manifest merger
+  fails with a bare "Error parsing AndroidManifest.xml".
+- Build from the CLI with:
+  `JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew assembleDebug`
+
 ## Current scaffold state (as of initial commit)
 - Gradle project set up: AGP 9.3.0, Gradle 9.5.0, Kotlin 2.4.10, Compose BOM
   2026.06.00, Room 2.8.4, WorkManager 2.11.2, DataStore Preferences 1.2.1.
   All versions verified current as of 2026-07-30 — see `gradle/libs.versions.toml`.
+- `:app` and `:spike` both assemble successfully (verified, not assumed).
 - `theme/` has a basic Compose theme (`Color.kt`, `Type.kt`, `Shape.kt`,
   `Theme.kt`) implementing the design tokens above.
 - `launcher/HomeActivity.kt` is a placeholder screen showing the wordmark,
@@ -93,6 +108,27 @@ If you ever find yourself reaching for AccessibilityService, stop and tell me.
 - No AccessibilityService, UsageStatsManager, overlay window, Room entity,
   DataStore, or WorkManager code exists yet. The Gradle dependencies for all
   of them are already declared so later phases don't need to touch build files.
+
+## The `:spike` module — THROWAWAY
+`spike/` is a standalone test app (`com.obey.spike`, installs alongside the real
+one) that proves the two riskiest APIs work on a real device: UsageStatsManager
+foreground detection, and a TYPE_APPLICATION_OVERLAY drawn over another app.
+It is reference material for the real `limits/` package, not production code.
+To delete it: remove the `spike/` directory and the `include(":spike")` line in
+`settings.gradle.kts`.
+
+Its manifest is the canonical example of the permission set the real app will
+need (PACKAGE_USAGE_STATS, SYSTEM_ALERT_WINDOW, FOREGROUND_SERVICE,
+FOREGROUND_SERVICE_SPECIAL_USE, POST_NOTIFICATIONS, plus a `<queries>` block
+instead of QUERY_ALL_PACKAGES).
+
+Two non-obvious things it encodes:
+- Foreground detection must be **stateful**. Querying a fixed recent window and
+  taking the last resume event returns null whenever the user sits in one app
+  without switching. `ForegroundAppDetector` remembers the last resumed package
+  across polls instead.
+- A foreground service is used rather than WorkManager because WorkManager's
+  minimum periodic interval is 15 minutes, far too coarse for this.
 
 ## Known gaps in this scaffold
 - No launcher icon has been designed. `ic_launcher_foreground.xml` is a plain

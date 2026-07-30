@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Obey Spike</string>
+
+    <string name="notif_channel_name">Foreground app monitor</string>
+    <string name="notif_title">Obey Spike is watching</string>
+    <string name="notif_text">Polling the foreground app every 2 seconds.</string>
+
+    <string name="overlay_it_works">IT WORKS</string>
+    <string name="overlay_close">CLOSE</string>
+</resources>

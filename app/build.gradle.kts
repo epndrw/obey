@@ -1,15 +1,18 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
+// Kotlin support is built into AGP 9+, so no kotlin.android plugin here.
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
 
 android {
     namespace = "com.obey.app"
-    compileSdk = 36
+    // compileSdk is 37, not 36: androidx.core 1.19.0 and lifecycle 2.11.0 refuse to
+    // compile against 36. This only widens the APIs available at compile time --
+    // runtime behaviour is governed by targetSdk, which stays at 36 as specified.
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.obey.app"

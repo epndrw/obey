@@ -3,14 +3,19 @@
 /local.properties
 .idea/
 .DS_Store
-/build
+
+# Build output for every module, present and future.
+build/
 /captures
 .externalNativeBuild/
 .cxx/
-app/build/
-app/release/
-app/debug/
+
 *.apk
 *.aab
 *.ap_
 *.dex
+
+# Signing material must never be committed.
+*.jks
+*.keystore
+keystore.properties

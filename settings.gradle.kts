@@ -16,3 +16,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "Obey"
 include(":app")
+
+// Throwaway API spike. Delete this line and the spike/ directory when done.
+include(":spike")
