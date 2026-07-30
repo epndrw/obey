@@ -10,6 +10,9 @@ import androidx.sqlite.execSQL
 import com.obey.app.data.apps.AppDao
 import com.obey.app.data.apps.AppPrefsEntity
 import com.obey.app.data.apps.CachedAppEntity
+import com.obey.app.data.theme.LegibilityCacheEntity
+import com.obey.app.data.theme.SavedVerseEntity
+import com.obey.app.data.theme.ThemeDao
 import com.obey.app.data.verse.VerseCorpusEntity
 import com.obey.app.data.verse.VerseDao
 import com.obey.app.data.verse.VerseHistoryEntity
@@ -20,8 +23,10 @@ import com.obey.app.data.verse.VerseHistoryEntity
         AppPrefsEntity::class,
         VerseCorpusEntity::class,
         VerseHistoryEntity::class,
+        LegibilityCacheEntity::class,
+        SavedVerseEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class ObeyDatabase : RoomDatabase() {
@@ -29,6 +34,8 @@ abstract class ObeyDatabase : RoomDatabase() {
     abstract fun appDao(): AppDao
 
     abstract fun verseDao(): VerseDao
+
+    abstract fun themeDao(): ThemeDao
 
     companion object {
         /**
@@ -72,13 +79,38 @@ abstract class ObeyDatabase : RoomDatabase() {
             }
         }
 
+        /** v2 -> v3 adds the legibility cache and saved verses. */
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS legibility_cache (
+                        cacheKey TEXT NOT NULL PRIMARY KEY,
+                        tone TEXT NOT NULL,
+                        scrimAlpha REAL NOT NULL,
+                        blurRadiusDp REAL NOT NULL,
+                        contrastRatio REAL NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                connection.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS saved_verses (
+                        verseId TEXT NOT NULL PRIMARY KEY,
+                        savedAt INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
+
         fun create(context: Context): ObeyDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 ObeyDatabase::class.java,
                 "obey.db",
             )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
     }
 }

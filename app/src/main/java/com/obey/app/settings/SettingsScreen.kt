@@ -30,6 +30,7 @@ fun SettingsScreen(
     onDoubleTapLockChange: (Boolean) -> Unit,
     onGrantDeviceAdmin: () -> Unit,
     onOpenVersePriorities: () -> Unit,
+    onOpenAppearance: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -73,6 +74,10 @@ fun SettingsScreen(
 
         TextButton(onClick = onOpenVersePriorities, modifier = Modifier.padding(top = 16.dp)) {
             Text(stringResource(R.string.verse_settings_open), style = AppListItemStyle)
+        }
+
+        TextButton(onClick = onOpenAppearance) {
+            Text(stringResource(R.string.appearance_open), style = AppListItemStyle)
         }
 
         TextButton(onClick = onClose, modifier = Modifier.padding(top = 32.dp)) {

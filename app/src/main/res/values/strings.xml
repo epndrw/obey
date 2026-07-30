@@ -59,6 +59,32 @@
     <string name="cooldown_21">21 days</string>
     <string name="verse_settings_open">Verse priorities</string>
 
+    <!-- Verse actions -->
+    <string name="verse_action_save">Save</string>
+    <string name="verse_action_unsave">Remove from saved</string>
+    <string name="verse_action_share">Share as image</string>
+    <string name="verse_action_next">Next verse</string>
+    <string name="verse_action_why">Why this verse?</string>
+    <string name="verse_why_pool">Chosen from “%1$s”.</string>
+    <string name="verse_why_struggle">Chosen from “%1$s”, for %2$s.</string>
+
+    <!-- Appearance -->
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_open">Appearance</string>
+    <string name="appearance_family">Background</string>
+    <string name="family_pure">None — plain white or black</string>
+    <string name="family_nature_photo">Nature photography</string>
+    <string name="family_nature_illustrated">Nature, illustrated</string>
+    <string name="family_minimal_graphic">Minimal graphic</string>
+    <string name="appearance_mode">Background changes</string>
+    <string name="mode_daily">Every day</string>
+    <string name="mode_fixed">Stays the same</string>
+    <string name="appearance_grayscale">Grayscale</string>
+    <string name="appearance_grayscale_body">Renders the whole launcher without colour. Apps still work normally; they just stop shouting.</string>
+    <string name="appearance_pick_image">Choose the image</string>
+    <string name="appearance_no_images">No images bundled for this family yet.</string>
+    <string name="appearance_contrast">Verse contrast here: %1$s:1</string>
+
     <!-- Home -->
     <string name="home_no_favourites">Swipe up to choose your apps</string>
 

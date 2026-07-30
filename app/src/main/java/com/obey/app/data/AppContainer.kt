@@ -3,7 +3,9 @@ package com.obey.app.data
 import android.content.Context
 import com.obey.app.data.apps.AppRepository
 import com.obey.app.data.settings.SettingsRepository
+import com.obey.app.data.theme.BackgroundCatalog
 import com.obey.app.data.verse.VerseRepository
+import com.obey.app.theme.legibility.BackgroundAnalyzer
 import com.obey.app.data.weather.NullWeatherProvider
 import com.obey.app.data.weather.WeatherProvider
 import kotlinx.coroutines.CoroutineScope
@@ -32,8 +34,17 @@ class AppContainer(private val context: Context) {
         VerseRepository(
             context = context.applicationContext,
             dao = database.verseDao(),
+            themeDao = database.themeDao(),
             settings = settingsRepository,
         )
+    }
+
+    val backgroundCatalog: BackgroundCatalog by lazy {
+        BackgroundCatalog(context.applicationContext)
+    }
+
+    val backgroundAnalyzer: BackgroundAnalyzer by lazy {
+        BackgroundAnalyzer(context.applicationContext, database.themeDao())
     }
 
     val appRepository: AppRepository by lazy {

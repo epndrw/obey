@@ -10,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,9 +25,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.obey.app.ObeyApplication
 import com.obey.app.R
+import androidx.compose.ui.graphics.Color
+import com.obey.app.settings.AppearanceScreen
 import com.obey.app.settings.SettingsScreen
 import com.obey.app.settings.VersePrioritiesScreen
+import com.obey.app.theme.BackgroundSource
+import com.obey.app.theme.BackgroundSurface
 import com.obey.app.theme.ObeyTheme
+import com.obey.app.theme.grayscale
+import com.obey.app.verse.VerseActionsSheet
+import com.obey.app.verse.VerseShare
 
 /**
  * The launcher itself.
@@ -49,11 +57,24 @@ class HomeActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ObeyTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
-                ) {
-                    HomeRoot(viewModel = viewModel, resumeTick = resumeTick)
+                val background by viewModel.background.collectAsStateWithLifecycle()
+                val grayscale by viewModel.grayscale.collectAsStateWithLifecycle()
+
+                // Grayscale wraps everything -- background image included --
+                // because a colourful photo behind grey text would defeat it.
+                Box(modifier = Modifier.fillMaxSize().grayscale(grayscale)) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = if (background is BackgroundSource.Pure) {
+                            MaterialTheme.colorScheme.background
+                        } else {
+                            Color.Transparent
+                        },
+                    ) {
+                        BackgroundSurface(source = background) {
+                            HomeRoot(viewModel = viewModel, resumeTick = resumeTick)
+                        }
+                    }
                 }
             }
         }
@@ -94,6 +115,14 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
     val verse by viewModel.verse.collectAsStateWithLifecycle()
     val verseSettings by viewModel.verseSettings.collectAsStateWithLifecycle()
     val rawWeights by viewModel.rawWeights.collectAsStateWithLifecycle()
+    val background by viewModel.background.collectAsStateWithLifecycle()
+    val legibility by viewModel.legibility.collectAsStateWithLifecycle()
+    val grayscale by viewModel.grayscale.collectAsStateWithLifecycle()
+    val themeFamily by viewModel.themeFamily.collectAsStateWithLifecycle()
+    val backgroundMode by viewModel.backgroundMode.collectAsStateWithLifecycle()
+    val fixedSlug by viewModel.fixedSlug.collectAsStateWithLifecycle()
+    val sheetVerse by viewModel.sheetVerse.collectAsStateWithLifecycle()
+    val sheetVerseSaved by viewModel.sheetVerseSaved.collectAsStateWithLifecycle()
 
     // Re-read on every resume: both can change while we're in the background.
     val isDefaultLauncher = remember(resumeTick) { DefaultLauncher.isDefault(context) }
@@ -134,6 +163,17 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
         else -> Unit
     }
 
+    sheetVerse?.let { target ->
+        VerseActionsSheet(
+            verse = target,
+            isSaved = sheetVerseSaved,
+            onDismiss = viewModel::dismissVerseActions,
+            onToggleSave = viewModel::toggleSaveVerse,
+            onShare = { VerseShare.share(context, target) },
+            onNextVerse = viewModel::nextVerse,
+        )
+    }
+
     sheetTarget?.let { target ->
         AppActionsSheet(
             app = target,
@@ -152,8 +192,11 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
             temperature = temperature,
             favourites = favourites,
             verse = verse,
+            legibility = legibility,
             onAppClick = viewModel::launch,
             onAppLongClick = viewModel::showActions,
+            onVerseClick = { /* TODO(prompt-4): open the chapter reader */ },
+            onVerseLongClick = viewModel::showVerseActions,
             onOpenSettings = viewModel::openSettings,
             modifier = Modifier.homeGestures { gesture ->
                 when (gesture) {
@@ -200,7 +243,22 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
                 deviceAdminLauncher.launch(ScreenLock.requestIntent(context))
             },
             onOpenVersePriorities = viewModel::openVersePriorities,
+            onOpenAppearance = viewModel::openAppearance,
             onClose = viewModel::returnToIdle,
+        )
+
+        HomeMode.Appearance -> AppearanceScreen(
+            family = themeFamily,
+            mode = backgroundMode,
+            availableSlugs = viewModel.availableBackgrounds(themeFamily),
+            fixedSlug = fixedSlug,
+            grayscale = grayscale,
+            contrastRatio = legibility.contrastRatio,
+            onFamilyChange = viewModel::setThemeFamily,
+            onModeChange = viewModel::setBackgroundMode,
+            onFixedSlugChange = viewModel::setFixedBackground,
+            onGrayscaleChange = viewModel::setGrayscale,
+            onClose = viewModel::openSettings,
         )
 
         HomeMode.VersePriorities -> VersePrioritiesScreen(

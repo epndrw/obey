@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.obey.app.theme.BackgroundMode
+import com.obey.app.theme.ThemeFamily
 import com.obey.app.verse.CooldownWindow
 import com.obey.app.verse.PoolWeights
 import com.obey.app.verse.RotationInterval
@@ -62,10 +64,39 @@ class SettingsRepository(context: Context) {
     suspend fun setOnboardingComplete(complete: Boolean) =
         store.edit { it[KEY_ONBOARDING_COMPLETE] = complete }.let {}
 
-    /** Theme id. Stubbed until the real theme options land. */
+    /** Theme id chosen in onboarding; maps onto [ThemeFamily]. */
     val themeId: Flow<String> = store.data.map { it[KEY_THEME] ?: "default" }
 
     suspend fun setThemeId(id: String) = store.edit { it[KEY_THEME] = id }.let {}
+
+    // ---- visual layer ------------------------------------------------------
+
+    /** PURE by default: the bare design is the strongest look. */
+    val themeFamily: Flow<ThemeFamily> =
+        store.data.map { ThemeFamily.fromName(it[KEY_THEME_FAMILY]) }
+
+    suspend fun setThemeFamily(family: ThemeFamily) =
+        store.edit { it[KEY_THEME_FAMILY] = family.name }.let {}
+
+    val backgroundMode: Flow<BackgroundMode> =
+        store.data.map { BackgroundMode.fromName(it[KEY_BACKGROUND_MODE]) }
+
+    suspend fun setBackgroundMode(mode: BackgroundMode) =
+        store.edit { it[KEY_BACKGROUND_MODE] = mode.name }.let {}
+
+    /** Which image when [backgroundMode] is FIXED. */
+    val fixedBackgroundSlug: Flow<String?> =
+        store.data.map { it[KEY_FIXED_BACKGROUND] }
+
+    suspend fun setFixedBackgroundSlug(slug: String?) = store.edit { prefs ->
+        if (slug == null) prefs.remove(KEY_FIXED_BACKGROUND) else prefs[KEY_FIXED_BACKGROUND] = slug
+    }.let {}
+
+    /** Renders the whole launcher through a saturation-zero colour matrix. */
+    val grayscale: Flow<Boolean> = store.data.map { it[KEY_GRAYSCALE] ?: false }
+
+    suspend fun setGrayscale(enabled: Boolean) =
+        store.edit { it[KEY_GRAYSCALE] = enabled }.let {}
 
     /**
      * Everything the [VerseSelector] needs, as one flow so a settings change
@@ -148,5 +179,9 @@ class SettingsRepository(context: Context) {
         val KEY_COOLDOWN_DAYS = intPreferencesKey("cooldown_days")
         val KEY_ROTATION_HOURS = intPreferencesKey("rotation_hours")
         val KEY_PER_SURFACE_COOLDOWN = booleanPreferencesKey("per_surface_cooldown")
+        val KEY_THEME_FAMILY = stringPreferencesKey("theme_family")
+        val KEY_BACKGROUND_MODE = stringPreferencesKey("background_mode")
+        val KEY_FIXED_BACKGROUND = stringPreferencesKey("fixed_background")
+        val KEY_GRAYSCALE = booleanPreferencesKey("grayscale")
     }
 }

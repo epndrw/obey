@@ -157,6 +157,24 @@ current as of 2026-07-30, see `gradle/libs.versions.toml`.
 - **Rotation defaults to 3h, not hourly.** At hourly, three struggle tags
   (~108 verses) cannot satisfy a 14-day cooldown at 55% STRUGGLE weight, and
   the pool fallback fires constantly. The unit tests encode both cases.
+- **PURE is the default theme and should stay that way.** The bare design is
+  the strongest look; images are opt-in.
+- **Legibility never depends on blur.** A busy background always gets a scrim
+  floor, and blur (API 31+) is a refinement on top. Blur is applied to the
+  scrim band, never to the text.
+- **Contrast maths is split from sampling on purpose.** `TextLegibility` is
+  pure Kotlin and unit tested across the full 0..1 luminance sweep;
+  `BackgroundAnalyzer` only does the Android bitmap work. Analysis results are
+  cached in Room per (image, rect) — never run it during composition.
+- **Compositing is done in sRGB, contrast in linear light.** That is not
+  pedantry: blending in linear space or comparing in sRGB both produce scrims
+  that look right in a preview and fail on a device.
+- **Background images are fetched, never hand-picked.**
+  `tools/fetch_backgrounds.py` accepts a file only when Commons' machine-
+  readable licence field says CC0/public domain, then
+  `tools/normalise_backgrounds.sh` forces exact widths and compression.
+  Wikimedia's thumbnailer does not reliably honour a requested width, so the
+  normalise pass is mandatory, not optional.
 
 ## The `:spike` module — THROWAWAY
 `spike/` is a standalone test app (`com.obey.spike`, installs alongside the real

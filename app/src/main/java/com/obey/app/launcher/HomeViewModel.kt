@@ -9,11 +9,18 @@ import com.obey.app.data.AppContainer
 import com.obey.app.data.apps.AppItem
 import com.obey.app.data.apps.AppRepository
 import com.obey.app.data.settings.SettingsRepository
+import com.obey.app.data.theme.BackgroundCatalog
 import com.obey.app.data.verse.DisplayVerse
 import com.obey.app.data.verse.VerseRepository
 import com.obey.app.data.weather.Temperature
 import com.obey.app.data.weather.WeatherProvider
 import com.obey.app.launcher.search.AppMatcher
+import com.obey.app.theme.BackgroundMode
+import com.obey.app.theme.BackgroundSource
+import com.obey.app.theme.ThemeFamily
+import com.obey.app.theme.legibility.BackgroundAnalyzer
+import com.obey.app.theme.legibility.LegibilityPlan
+import com.obey.app.theme.legibility.TextTone
 import com.obey.app.verse.CooldownWindow
 import com.obey.app.verse.PoolWeights
 import com.obey.app.verse.RotationInterval
@@ -24,6 +31,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.delay
@@ -38,12 +46,15 @@ sealed interface HomeMode {
     data object Drawer : HomeMode
     data object Settings : HomeMode
     data object VersePriorities : HomeMode
+    data object Appearance : HomeMode
 }
 
 class HomeViewModel(
     private val appRepository: AppRepository,
     private val settingsRepository: SettingsRepository,
     private val verseRepository: VerseRepository,
+    private val backgroundCatalog: BackgroundCatalog,
+    private val backgroundAnalyzer: BackgroundAnalyzer,
     weatherProvider: WeatherProvider,
 ) : ViewModel() {
 
@@ -109,6 +120,38 @@ class HomeViewModel(
     private val _verse = MutableStateFlow<DisplayVerse?>(null)
     val verse: StateFlow<DisplayVerse?> = _verse.asStateFlow()
 
+    // ---- visual layer ------------------------------------------------------
+
+    val grayscale: StateFlow<Boolean> = settingsRepository.grayscale
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val themeFamily: StateFlow<ThemeFamily> = settingsRepository.themeFamily
+        .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeFamily.DEFAULT)
+
+    val backgroundMode: StateFlow<BackgroundMode> = settingsRepository.backgroundMode
+        .stateIn(viewModelScope, SharingStarted.Eagerly, BackgroundMode.DEFAULT)
+
+    val fixedSlug: StateFlow<String?> = settingsRepository.fixedBackgroundSlug
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private val _background = MutableStateFlow<BackgroundSource>(BackgroundSource.Pure)
+    val background: StateFlow<BackgroundSource> = _background.asStateFlow()
+
+    private val _legibility = MutableStateFlow(DEFAULT_PLAN)
+    val legibility: StateFlow<LegibilityPlan> = _legibility.asStateFlow()
+
+    private val _sheetVerse = MutableStateFlow<DisplayVerse?>(null)
+    val sheetVerse: StateFlow<DisplayVerse?> = _sheetVerse.asStateFlow()
+
+    private val _sheetVerseSaved = MutableStateFlow(false)
+    val sheetVerseSaved: StateFlow<Boolean> = _sheetVerseSaved.asStateFlow()
+
+    /** Screen width in px, needed to pick the 1080 vs 1440 asset. */
+    private var screenWidthPx = 1080
+
+    fun availableBackgrounds(family: ThemeFamily): List<String> =
+        backgroundCatalog.slugs(family)
+
     init {
         // Recompute whenever the rotation bucket ticks over. `now` already emits
         // on minute boundaries, so this costs nothing extra.
@@ -120,6 +163,35 @@ class HomeViewModel(
                 _verse.value = verseRepository.currentVerse(VerseSurface.HOME, millis)
             }
         }
+
+        // Background + legibility are recomputed only when the inputs change,
+        // never during composition. The analyzer caches to Room, so after the
+        // first run per image this is a single indexed read.
+        viewModelScope.launch {
+            combine(
+                settingsRepository.themeFamily,
+                settingsRepository.backgroundMode,
+                settingsRepository.fixedBackgroundSlug,
+                now,
+            ) { family, mode, slug, instant ->
+                backgroundCatalog.backgroundFor(
+                    family = family,
+                    mode = mode,
+                    fixedSlug = slug,
+                    screenWidth = screenWidthPx,
+                    date = instant.toLocalDate(),
+                )
+            }
+                .distinctUntilChanged()
+                .collect { source ->
+                    _background.value = source
+                    _legibility.value = backgroundAnalyzer.planFor(source)
+                }
+        }
+    }
+
+    fun onScreenWidthChanged(widthPx: Int) {
+        screenWidthPx = widthPx
     }
 
     // ---- navigation --------------------------------------------------------
@@ -139,6 +211,52 @@ class HomeViewModel(
 
     fun openVersePriorities() {
         _mode.value = HomeMode.VersePriorities
+    }
+
+    fun openAppearance() {
+        _mode.value = HomeMode.Appearance
+    }
+
+    // ---- verse actions -----------------------------------------------------
+
+    fun showVerseActions() = viewModelScope.launch {
+        val current = _verse.value ?: return@launch
+        _sheetVerseSaved.value = verseRepository.isSaved(current.verseId)
+        _sheetVerse.value = current
+    }
+
+    fun dismissVerseActions() {
+        _sheetVerse.value = null
+    }
+
+    fun toggleSaveVerse() = viewModelScope.launch {
+        val current = _sheetVerse.value ?: return@launch
+        val next = !_sheetVerseSaved.value
+        verseRepository.setSaved(current.verseId, next)
+        _sheetVerseSaved.value = next
+    }
+
+    fun nextVerse() = viewModelScope.launch {
+        _verse.value = verseRepository.nextVerse(VerseSurface.HOME) ?: _verse.value
+        _sheetVerse.value = null
+    }
+
+    // ---- appearance --------------------------------------------------------
+
+    fun setThemeFamily(family: ThemeFamily) = viewModelScope.launch {
+        settingsRepository.setThemeFamily(family)
+    }
+
+    fun setBackgroundMode(mode: BackgroundMode) = viewModelScope.launch {
+        settingsRepository.setBackgroundMode(mode)
+    }
+
+    fun setFixedBackground(slug: String) = viewModelScope.launch {
+        settingsRepository.setFixedBackgroundSlug(slug)
+    }
+
+    fun setGrayscale(enabled: Boolean) = viewModelScope.launch {
+        settingsRepository.setGrayscale(enabled)
     }
 
     // ---- verse settings ----------------------------------------------------
@@ -244,12 +362,22 @@ class HomeViewModel(
         60_000L - (from.second * 1_000L + from.nano / 1_000_000L)
 
     companion object {
+        /** PURE background: dark text on white, 21:1, nothing to compute. */
+        private val DEFAULT_PLAN = LegibilityPlan(
+            tone = TextTone.DARK,
+            scrimAlpha = 0f,
+            blurRadiusDp = 0f,
+            contrastRatio = 21.0,
+        )
+
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 HomeViewModel(
                     appRepository = container.appRepository,
                     settingsRepository = container.settingsRepository,
                     verseRepository = container.verseRepository,
+                    backgroundCatalog = container.backgroundCatalog,
+                    backgroundAnalyzer = container.backgroundAnalyzer,
                     weatherProvider = container.weatherProvider,
                 )
             }

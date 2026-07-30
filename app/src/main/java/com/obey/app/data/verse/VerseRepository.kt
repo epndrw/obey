@@ -3,8 +3,10 @@ package com.obey.app.data.verse
 import android.content.Context
 import android.util.Log
 import com.obey.app.data.settings.SettingsRepository
+import com.obey.app.data.theme.SavedVerseEntity
+import com.obey.app.data.theme.ThemeDao
 import com.obey.app.verse.CorpusParser
-import com.obey.app.verse.CorpusVerse
+import com.obey.app.verse.VersePool
 import com.obey.app.verse.VerseSelection
 import com.obey.app.verse.VerseSelector
 import com.obey.app.verse.VerseSettings
@@ -15,11 +17,19 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/** A verse ready to render. */
+/**
+ * A verse ready to render.
+ *
+ * Carries [pool] and [tag] so "Why this verse?" can show the actual reason it
+ * was chosen. That transparency is the point: it proves the selection is real
+ * rather than a shuffle.
+ */
 data class DisplayVerse(
     val verseId: String,
     val reference: String,
     val text: String,
+    val pool: VersePool,
+    val tag: String?,
 )
 
 /**
@@ -32,6 +42,7 @@ data class DisplayVerse(
 class VerseRepository(
     private val context: Context,
     private val dao: VerseDao,
+    private val themeDao: ThemeDao,
     private val settings: SettingsRepository,
     private val bible: BibleTextSource = BibleTextSource(context),
 ) {
@@ -97,7 +108,34 @@ class VerseRepository(
         }
 
         recordIfNewBucket(selection, surface, nowMillis, verseSettings, engine)
-        render(selection.verse)
+        render(selection)
+    }
+
+    /**
+     * Skip the current verse and pick another.
+     *
+     * Records the current one as shown first, so the cooldown filter naturally
+     * excludes it from the replacement without needing a special case.
+     */
+    suspend fun nextVerse(
+        surface: VerseSurface,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): DisplayVerse? = withContext(Dispatchers.IO) {
+        val verseSettings = settings.verseSettings.first()
+        val engine = selector()
+
+        val history = dao
+            .historySince(nowMillis - HISTORY_RETENTION_DAYS * MILLIS_PER_DAY)
+            .map { it.toVerseShown() }
+
+        // Nudge the clock into the next bucket so the deterministic seed differs;
+        // otherwise the same bucket would deterministically return the same verse.
+        val nudged = nowMillis + verseSettings.rotation.hours * MILLIS_PER_HOUR
+        val selection = engine.select(nudged, surface, verseSettings, history)
+            ?: return@withContext null
+
+        dao.recordShown(selection.verse.verseId, nowMillis, surface.name)
+        render(selection)
     }
 
     private suspend fun recordIfNewBucket(
@@ -124,7 +162,8 @@ class VerseRepository(
         dao.pruneHistoryBefore(nowMillis - HISTORY_RETENTION_DAYS * MILLIS_PER_DAY)
     }
 
-    private fun render(verse: CorpusVerse): DisplayVerse? {
+    private fun render(selection: VerseSelection): DisplayVerse? {
+        val verse = selection.verse
         val text = bible.textFor(
             verse.bookNumber, verse.chapter, verse.verseStart, verse.verseEnd,
         ) ?: return null
@@ -133,8 +172,18 @@ class VerseRepository(
             verseId = verse.verseId,
             reference = verse.reference(bookName),
             text = text,
+            pool = selection.pool,
+            tag = selection.tag,
         )
     }
+
+    suspend fun setSaved(verseId: String, saved: Boolean) = withContext(Dispatchers.IO) {
+        if (saved) themeDao.saveVerse(SavedVerseEntity(verseId, System.currentTimeMillis()))
+        else themeDao.unsaveVerse(verseId)
+    }
+
+    suspend fun isSaved(verseId: String): Boolean =
+        withContext(Dispatchers.IO) { themeDao.isSaved(verseId) }
 
     /** Settings changed: rebuild the selector so new weights apply next bucket. */
     fun invalidate() {
@@ -147,6 +196,7 @@ class VerseRepository(
 
         /** Longest cooldown is 21 days; keep a little more than that. */
         const val HISTORY_RETENTION_DAYS = 30L
-        const val MILLIS_PER_DAY = 24L * 60L * 60L * 1000L
+        const val MILLIS_PER_HOUR = 60L * 60L * 1000L
+        const val MILLIS_PER_DAY = 24L * MILLIS_PER_HOUR
     }
 }

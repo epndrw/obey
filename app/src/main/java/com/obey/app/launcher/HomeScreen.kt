@@ -27,6 +27,7 @@ import com.obey.app.R
 import com.obey.app.data.apps.AppItem
 import com.obey.app.data.verse.DisplayVerse
 import com.obey.app.data.weather.Temperature
+import com.obey.app.theme.legibility.LegibilityPlan
 import com.obey.app.verse.VerseBlock
 import com.obey.app.theme.AppListItemStyle
 import com.obey.app.theme.OverlayLineStyle
@@ -55,8 +56,11 @@ fun IdleHome(
     temperature: Temperature?,
     favourites: List<AppItem>,
     verse: DisplayVerse?,
+    legibility: LegibilityPlan,
     onAppClick: (AppItem) -> Unit,
     onAppLongClick: (AppItem) -> Unit,
+    onVerseClick: () -> Unit,
+    onVerseLongClick: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -89,16 +93,15 @@ fun IdleHome(
                 .padding(horizontal = HORIZONTAL_MARGIN),
         )
 
-        // The bottom third: the reason the layout leaves this space empty.
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = HORIZONTAL_MARGIN, vertical = 16.dp),
-            contentAlignment = Alignment.BottomStart,
-        ) {
-            VerseBlock(verse = verse)
+        // The bottom third. VerseBlock owns its own margins and scrim, so no
+        // padding here -- the scrim must reach the screen edges.
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            VerseBlock(
+                verse = verse,
+                plan = legibility,
+                onClick = onVerseClick,
+                onLongClick = onVerseLongClick,
+            )
         }
     }
 }
