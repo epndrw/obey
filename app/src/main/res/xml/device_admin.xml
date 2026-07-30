@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Minimum possible device-admin policy set: force-lock only.
+  This backs double-tap-to-lock. Do not add policies here without a very good
+  reason; every extra policy makes the system's consent screen scarier and the
+  Play listing harder to justify.
+-->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <force-lock />
+    </uses-policies>
+</device-admin>

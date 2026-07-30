@@ -1,7 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!--
+      Package visibility for API 30+. Declaring the launcher intent lets us
+      enumerate launchable apps without QUERY_ALL_PACKAGES, which Play treats as
+      a restricted permission requiring written justification.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
+        android:name=".ObeyApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -11,17 +24,47 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Obey">
 
+        <!--
+          launchMode=singleTask     one launcher instance; HOME re-delivers via onNewIntent
+          stateNotNeeded=true       the home screen can always rebuild itself from scratch
+          excludeFromRecents=true   a launcher must not appear in the recents switcher
+          clearTaskOnLaunch=true    pressing HOME returns to the idle root, not a stale stack
+          configChanges=...         rotation etc. must not tear down and rebuild the surface
+        -->
         <activity
             android:name=".launcher.HomeActivity"
             android:exported="true"
             android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:excludeFromRecents="true"
+            android:clearTaskOnLaunch="true"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="keyboardHidden|keyboard|orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|navigation"
             android:theme="@style/Theme.Obey">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+          Device admin with force-lock as its ONLY policy, backing the opt-in
+          double-tap-to-lock gesture. This is the policy-safe alternative to
+          AccessibilityService, which this project must never use.
+        -->
+        <receiver
+            android:name=".launcher.LockDeviceAdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
 
     </application>
 

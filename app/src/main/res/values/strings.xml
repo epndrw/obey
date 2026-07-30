@@ -1,3 +1,48 @@
 <resources>
     <string name="app_name">Obey</string>
+
+    <!-- Set-as-default onboarding -->
+    <string name="onboarding_title">Make Obey your home screen</string>
+    <string name="onboarding_body">Obey replaces your home screen with plain text and quiet space. No icons, no badges, no feeds. The space at the bottom is for Scripture.\n\nYou can switch back to your old launcher at any time in Settings.</string>
+    <string name="onboarding_set_default">Set as default</string>
+    <string name="onboarding_later">Not now</string>
+
+    <!-- Home -->
+    <string name="home_no_favourites">Swipe up to choose your apps</string>
+
+    <!-- Search -->
+    <string name="search_hint">Search apps</string>
+    <string name="search_no_results">Nothing matches</string>
+
+    <!-- Drawer -->
+    <string name="drawer_title">All apps</string>
+
+    <!-- App actions sheet -->
+    <string name="action_rename">Rename</string>
+    <string name="action_hide">Hide</string>
+    <string name="action_unhide">Unhide</string>
+    <string name="action_add_favourite">Add to favourites</string>
+    <string name="action_remove_favourite">Remove from favourites</string>
+    <string name="action_app_info">App info</string>
+    <string name="action_uninstall">Uninstall</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="rename_title">Rename app</string>
+    <string name="rename_reset">Reset to original</string>
+    <string name="favourites_full">Favourites are full (max 8). Remove one first.</string>
+
+    <!-- Gestures -->
+    <string name="gesture_no_camera">No camera app found</string>
+    <string name="gesture_no_contacts">No contacts app found</string>
+    <string name="gesture_lock_needs_permission">Enable double-tap to lock in settings first</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_auto_launch_title">Auto-launch single result</string>
+    <string name="settings_auto_launch_body">When exactly one app matches what you typed, open it immediately.</string>
+    <string name="settings_double_tap_lock_title">Double-tap to lock</string>
+    <string name="settings_double_tap_lock_body">Double-tap the home screen to lock the phone. This needs device-admin permission, which only allows Obey to lock the screen — nothing else. You can revoke it at any time.</string>
+    <string name="settings_grant">Grant permission</string>
+    <string name="settings_close">Close</string>
+    <string name="device_admin_explanation">Lets Obey lock the screen when you double-tap the home screen. Obey uses no other admin powers.</string>
 </resources>

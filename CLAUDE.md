@@ -92,22 +92,47 @@ If you ever find yourself reaching for AccessibilityService, stop and tell me.
 - Build from the CLI with:
   `JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew assembleDebug`
 
-## Current scaffold state (as of initial commit)
-- Gradle project set up: AGP 9.3.0, Gradle 9.5.0, Kotlin 2.4.10, Compose BOM
-  2026.06.00, Room 2.8.4, WorkManager 2.11.2, DataStore Preferences 1.2.1.
-  All versions verified current as of 2026-07-30 — see `gradle/libs.versions.toml`.
-- `:app` and `:spike` both assemble successfully (verified, not assumed).
-- `theme/` has a basic Compose theme (`Color.kt`, `Type.kt`, `Shape.kt`,
-  `Theme.kt`) implementing the design tokens above.
-- `launcher/HomeActivity.kt` is a placeholder screen showing the wordmark,
-  the overlay line, and a static app list, registered as the HOME/launcher
-  activity. It does not yet read real installed apps, real usage stats, or
-  real weather — those are later phases.
-- `verse/`, `limits/`, `reader/`, `settings/`, `data/`, `ui/` are empty package
-  stubs awaiting later phases.
-- No AccessibilityService, UsageStatsManager, overlay window, Room entity,
-  DataStore, or WorkManager code exists yet. The Gradle dependencies for all
-  of them are already declared so later phases don't need to touch build files.
+## Current state
+Versions: AGP 9.3.0, Gradle 9.5.0, Kotlin 2.4.10, Compose BOM 2026.06.00,
+Room 2.8.4, WorkManager 2.11.2, DataStore Preferences 1.2.1 — all verified
+current as of 2026-07-30, see `gradle/libs.versions.toml`.
+
+`:app` and `:spike` assemble, 15 unit tests pass, `lintDebug` is clean.
+
+### What exists
+- `launcher/` — the real launcher. `HomeActivity` (singleTask HOME activity) +
+  `HomeViewModel` driving a four-state surface: Idle / Search / Drawer /
+  Settings. Back always collapses to Idle and can never exit.
+- `launcher/search/AppMatcher.kt` — five-tier ranked search, pure Kotlin, unit
+  tested in `app/src/test/`.
+- `data/` — Room (`cached_apps` + `app_prefs`), DataStore settings, the
+  `LauncherApps`-based `AppRepository`, and `AppContainer` (manual DI).
+- `settings/SettingsScreen.kt` — auto-launch-single-result and the opt-in
+  double-tap-to-lock toggle.
+- `theme/` — the design tokens.
+- `verse/`, `limits/`, `reader/`, `ui/` are still empty stubs.
+
+### Design decisions worth not re-litigating
+- **Two app tables, not one.** `cached_apps` is wiped and rewritten on every
+  package change; `app_prefs` (renames, hides, favourites, launch counts) is
+  never touched by a refresh. Merging them would destroy user data on any
+  install/uninstall.
+- **`replaceAll` deletes everything then reinserts**, rather than
+  `DELETE ... WHERE key NOT IN (:keys)`. The latter binds one SQL variable per
+  installed app and SQLite's limit is 999 on older Android.
+- **Default favourites are gated on a persisted `favouritesSeeded` flag**, not
+  on "are there zero favourites?" — otherwise a user who clears them all gets
+  four back on the next install.
+- **Locale is read via `LocalConfiguration`, never `Locale.getDefault()`,
+  inside composables.** The static read isn't observable, so a language change
+  would leave a stale day name. Lint enforces this (`NonObservableLocale`).
+- **One `pointerInput` detector handles all five gestures**, consuming only
+  after touch slop, so swipes don't fight list scrolling.
+- **Settings is reached by long-pressing the wordmark.** Nothing else in the
+  design has room for an entry point, and it collides with no gesture.
+- **`LauncherApps`, not `PackageManager`**, so work-profile apps appear at all.
+  The `LauncherApps.Callback` is registered in `ObeyApplication`, not the
+  Activity, so installs are picked up without the launcher being restarted.
 
 ## The `:spike` module — THROWAWAY
 `spike/` is a standalone test app (`com.obey.spike`, installs alongside the real
