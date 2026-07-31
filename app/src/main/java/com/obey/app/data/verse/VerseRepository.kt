@@ -95,6 +95,22 @@ class VerseRepository(
 
         val verseSettings = settings.verseSettings.first()
         val engine = selector()
+        val currentBucket = engine.bucketOrdinal(nowMillis, verseSettings.rotation)
+
+        // Inside the same bucket, RE-SHOW what was already shown rather than
+        // selecting again.
+        //
+        // Selecting again is actively destructive: the cooldown filter excludes
+        // the verse we just recorded, so it returns a different one, records
+        // that too, and every glance at the home screen burns another verse out
+        // of the 14-day pool. Determinism from the seeded RNG is not enough on
+        // its own, because the history it filters against has changed.
+        val previous = dao.mostRecentFor(surface.name)
+        if (previous != null &&
+            engine.bucketOrdinal(previous.shownAt, verseSettings.rotation) == currentBucket
+        ) {
+            reShow(previous.verseId)?.let { return@withContext it }
+        }
 
         val history = dao
             .historySince(nowMillis - HISTORY_RETENTION_DAYS * MILLIS_PER_DAY)
@@ -107,8 +123,24 @@ class VerseRepository(
             Log.w(TAG, "corpus exhausted; cooldown dropped for ${selection.verse.verseId}")
         }
 
-        recordIfNewBucket(selection, surface, nowMillis, verseSettings, engine)
+        dao.recordShown(selection.verse.verseId, nowMillis, surface.name)
+        dao.pruneHistoryBefore(nowMillis - HISTORY_RETENTION_DAYS * MILLIS_PER_DAY)
         render(selection)
+    }
+
+    /** Rebuild a DisplayVerse for an already-recorded verse, without selecting. */
+    private suspend fun reShow(verseId: String): DisplayVerse? {
+        val entity = dao.corpus().firstOrNull { it.verseId == verseId } ?: return null
+        val verse = entity.toCorpusVerse()
+        val tags = settings.verseSettings.first().struggleTags
+        return render(
+            VerseSelection(
+                verse = verse,
+                pool = verse.pool,
+                tag = verse.tags.firstOrNull { it in tags },
+                relaxation = VerseSelection.Relaxation.NONE,
+            ),
+        )
     }
 
     /**
@@ -136,30 +168,6 @@ class VerseRepository(
 
         dao.recordShown(selection.verse.verseId, nowMillis, surface.name)
         render(selection)
-    }
-
-    private suspend fun recordIfNewBucket(
-        selection: VerseSelection,
-        surface: VerseSurface,
-        nowMillis: Long,
-        verseSettings: VerseSettings,
-        engine: VerseSelector,
-    ) {
-        val currentBucket = engine.bucketOrdinal(nowMillis, verseSettings.rotation)
-        val previous = dao.mostRecentFor(surface.name)
-        val previousBucket = previous?.let {
-            engine.bucketOrdinal(it.shownAt, verseSettings.rotation)
-        }
-
-        if (previous != null &&
-            previousBucket == currentBucket &&
-            previous.verseId == selection.verse.verseId
-        ) {
-            return
-        }
-
-        dao.recordShown(selection.verse.verseId, nowMillis, surface.name)
-        dao.pruneHistoryBefore(nowMillis - HISTORY_RETENTION_DAYS * MILLIS_PER_DAY)
     }
 
     private fun render(selection: VerseSelection): DisplayVerse? {

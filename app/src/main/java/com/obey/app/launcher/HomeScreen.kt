@@ -42,6 +42,9 @@ private val HORIZONTAL_MARGIN = 24.dp
 /** ~48dp rhythm between app entries, which is also a proper touch target. */
 private val APP_ROW_HEIGHT = 48.dp
 
+/** See DayWordmark: keeps the overlaid status line legible. */
+private const val WORDMARK_ALPHA = 0.45f
+
 /**
  * The idle home surface: three equal thirds.
  *
@@ -127,7 +130,13 @@ private fun DayWordmark(now: LocalDateTime, modifier: Modifier = Modifier) {
     Text(
         text = day,
         style = WordmarkStyle,
-        color = MaterialTheme.colorScheme.onBackground,
+        // Recessive on purpose. The status line is drawn ACROSS the wordmark's
+        // middle, and at full strength the two collide: a two-letter
+        // abbreviation (Czech "PÁ", German "MI") is narrow, so the centred date
+        // lands directly on a letterform and neither reads. Dropping the
+        // wordmark to a watermark keeps it the centrepiece by sheer scale while
+        // letting 13sp text sit cleanly on top, in every locale.
+        color = MaterialTheme.colorScheme.onBackground.copy(alpha = WORDMARK_ALPHA),
         maxLines = 1,
         modifier = modifier,
     )
