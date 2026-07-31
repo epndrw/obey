@@ -10,6 +10,10 @@ import androidx.sqlite.execSQL
 import com.obey.app.data.apps.AppDao
 import com.obey.app.data.apps.AppPrefsEntity
 import com.obey.app.data.apps.CachedAppEntity
+import com.obey.app.data.limits.AppLimitEntity
+import com.obey.app.data.limits.AppUsageDailyEntity
+import com.obey.app.data.limits.BypassGrantEntity
+import com.obey.app.data.limits.LimitsDao
 import com.obey.app.data.reader.DailyReadingEntity
 import com.obey.app.data.reader.ReaderDao
 import com.obey.app.data.reader.ReadingProgressEntity
@@ -30,8 +34,11 @@ import com.obey.app.data.verse.VerseHistoryEntity
         SavedVerseEntity::class,
         ReadingProgressEntity::class,
         DailyReadingEntity::class,
+        AppLimitEntity::class,
+        AppUsageDailyEntity::class,
+        BypassGrantEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 abstract class ObeyDatabase : RoomDatabase() {
@@ -43,6 +50,8 @@ abstract class ObeyDatabase : RoomDatabase() {
     abstract fun themeDao(): ThemeDao
 
     abstract fun readerDao(): ReaderDao
+
+    abstract fun limitsDao(): LimitsDao
 
     companion object {
         /**
@@ -116,6 +125,47 @@ abstract class ObeyDatabase : RoomDatabase() {
          * reference columns and a note. The new saved_verses columns are
          * nullable/defaulted so existing rows survive untouched.
          */
+        /** v4 -> v5 adds the focus-limits tables. Nothing existing is touched. */
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS app_limits (
+                        packageName TEXT NOT NULL PRIMARY KEY,
+                        limitSeconds INTEGER NOT NULL,
+                        enabled INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                connection.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS app_usage_daily (
+                        packageName TEXT NOT NULL,
+                        epochDay INTEGER NOT NULL,
+                        secondsUsed INTEGER NOT NULL,
+                        PRIMARY KEY(packageName, epochDay)
+                    )
+                    """.trimIndent(),
+                )
+                connection.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS bypass_grants (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        packageName TEXT NOT NULL,
+                        expiresAt INTEGER NOT NULL,
+                        reason TEXT NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                connection.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_bypass_grants_packageName ON bypass_grants(packageName)",
+                )
+                connection.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_bypass_grants_expiresAt ON bypass_grants(expiresAt)",
+                )
+            }
+        }
+
         private val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(connection: SQLiteConnection) {
                 connection.execSQL(
@@ -154,7 +204,7 @@ abstract class ObeyDatabase : RoomDatabase() {
                 ObeyDatabase::class.java,
                 "obey.db",
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
     }
 }

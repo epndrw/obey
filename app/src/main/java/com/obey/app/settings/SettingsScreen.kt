@@ -33,6 +33,11 @@ fun SettingsScreen(
     onOpenAppearance: () -> Unit,
     onOpenSaved: () -> Unit,
     onOpenNotifications: () -> Unit,
+    onOpenFocus: () -> Unit,
+    onOpenPermissions: () -> Unit,
+    onOpenOffRamp: () -> Unit,
+    onOpenData: () -> Unit,
+    onOpenAbout: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -88,6 +93,26 @@ fun SettingsScreen(
 
         TextButton(onClick = onOpenNotifications) {
             Text(stringResource(R.string.notif_settings_title), style = AppListItemStyle)
+        }
+
+        TextButton(onClick = onOpenFocus) {
+            Text(stringResource(R.string.focus_open), style = AppListItemStyle)
+        }
+
+        TextButton(onClick = onOpenPermissions) {
+            Text(stringResource(R.string.permissions_open), style = AppListItemStyle)
+        }
+
+        TextButton(onClick = onOpenOffRamp) {
+            Text(stringResource(R.string.offramp_open), style = AppListItemStyle)
+        }
+
+        TextButton(onClick = onOpenData) {
+            Text(stringResource(R.string.data_open), style = AppListItemStyle)
+        }
+
+        TextButton(onClick = onOpenAbout) {
+            Text(stringResource(R.string.about_open), style = AppListItemStyle)
         }
 
         TextButton(onClick = onClose, modifier = Modifier.padding(top = 32.dp)) {

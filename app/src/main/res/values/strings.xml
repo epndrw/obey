@@ -93,6 +93,80 @@
     <string name="notif_settings_allow_exact">Allow exact timing</string>
     <string name="share_wordmark_title">Wordmark on shared images</string>
     <string name="share_wordmark_body">A small “OBEY” in the corner of images you share.</string>
+
+    <!-- Usage monitor -->
+    <string name="monitor_channel_name">App limits</string>
+    <string name="monitor_channel_desc">Shown while Obey is watching your app limits. Required by Android; it cannot be hidden.</string>
+    <string name="monitor_notification_title">Watching your limits</string>
+    <string name="monitor_notification_text">Only while the screen is on, and only for apps you chose.</string>
+
+    <!-- Overlay -->
+    <string name="overlay_reached_limit">You\'ve reached your limit for today.</string>
+    <string name="overlay_read_for">Read for %1$d minutes</string>
+    <string name="overlay_wait">Wait %1$d seconds</string>
+    <string name="overlay_wait_counting">%1$d…</string>
+    <string name="overlay_close">✕</string>
+    <string name="overlay_close_question">How long do you need?</string>
+    <string name="overlay_bypass_minutes">%1$d minutes</string>
+    <string name="overlay_bypass_today">The rest of today</string>
+    <string name="overlay_reading_progress">%1$d minutes of reading left</string>
+    <string name="overlay_reading_done">Done — you can go back now.</string>
+
+    <!-- Focus settings -->
+    <string name="focus_title">Focus</string>
+    <string name="focus_open">App limits</string>
+    <string name="focus_limits_heading">Daily limits</string>
+    <string name="focus_add_app">Add an app</string>
+    <string name="focus_used_of">%1$s of %2$s today</string>
+    <string name="focus_dismissal_heading">Ways out</string>
+    <string name="focus_allow_read">Offer “read to continue”</string>
+    <string name="focus_allow_wait">Offer “wait it out”</string>
+    <string name="focus_read_minutes">Reading required</string>
+    <string name="focus_wait_seconds">Countdown length</string>
+    <string name="focus_minutes">%1$d min</string>
+    <string name="focus_seconds">%1$d s</string>
+    <string name="focus_no_limits">No limits yet. Add an app to begin.</string>
+
+    <!-- Permissions -->
+    <string name="permissions_title">Permissions</string>
+    <string name="permissions_open">Permissions</string>
+    <string name="perm_usage_title">Usage access</string>
+    <string name="perm_usage_body">Lets Obey see which app is open, so it knows when you\'ve reached a limit. Obey never sees what you do inside an app — only which one is in front, and for how long. Nothing leaves your phone.</string>
+    <string name="perm_overlay_title">Draw over other apps</string>
+    <string name="perm_overlay_body">Lets Obey show the limit screen on top of the app you\'re using. It is the only way to reach you without taking over your phone, and you can always close it.</string>
+    <string name="perm_battery_title">Unrestricted battery</string>
+    <string name="perm_battery_body">Android may stop Obey in the background to save power. Without this, limits can stop working with no warning. Obey only polls while your screen is on.</string>
+    <string name="perm_granted">Granted</string>
+    <string name="perm_missing">Not granted</string>
+    <string name="perm_fix">Fix</string>
+    <string name="perm_oem_title">%1$s needs one more step</string>
+    <string name="perm_oem_body">On %1$s phones the system stops background apps regardless of Android\'s own settings. Without these steps, limits will stop working after a while — this is the most common reason apps like this appear broken.</string>
+    <string name="perm_oem_open">Open the setting</string>
+    <string name="perm_oem_unavailable">That screen isn\'t on this phone. Follow the steps above by hand.</string>
+
+    <!-- Off-ramp -->
+    <string name="offramp_title">Leaving</string>
+    <string name="offramp_open">Switching away</string>
+    <string name="offramp_switch_title">Switch back to your old home screen</string>
+    <string name="offramp_switch_body">Pick any other home app and your old launcher returns immediately. Nothing is deleted, and you can come back whenever you like.</string>
+    <string name="offramp_switch_action">Choose a home app</string>
+    <string name="offramp_keep_title">Keep the features, drop the launcher</string>
+    <string name="offramp_keep_body">Obey stops being your home screen, but verses, notifications, saved verses, the reader and app limits all keep working. Reversible from right here.</string>
+    <string name="offramp_keep_action">Stop being my home screen</string>
+    <string name="offramp_restore_action">Be my home screen again</string>
+    <string name="offramp_keep_active">Launcher is off. Everything else is still running.</string>
+
+    <!-- Data + about -->
+    <string name="data_title">Data</string>
+    <string name="data_open">Data</string>
+    <string name="data_export">Export saved verses</string>
+    <string name="data_clear_history">Clear verse history</string>
+    <string name="data_reset_onboarding">Reset onboarding</string>
+    <string name="about_title">About</string>
+    <string name="about_open">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_licences">Licences</string>
+    <string name="about_bible_attribution">Bible text: World English Bible (public domain, eBible.org). “World English Bible” is a trademark of eBible.org.</string>
     <string name="verse_why_pool">Chosen from “%1$s”.</string>
     <string name="verse_why_struggle">Chosen from “%1$s”, for %2$s.</string>
 

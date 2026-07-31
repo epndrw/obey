@@ -193,6 +193,25 @@ current as of 2026-07-30, see `gradle/libs.versions.toml`.
   minimum period makes it useless for "a verse at 09:00".
 - **`POST_NOTIFICATIONS` is requested when the user enables notifications**,
   not at launch, so the system dialog has obvious context.
+- **The focus feature is UsageStatsManager + TYPE_APPLICATION_OVERLAY, nothing
+  else.** That is the whole reason the architectural rule exists, and the spike
+  in `spike/` proved both APIs on a real device before any of it was written.
+- **The overlay's close affordance is not optional.** It is always present,
+  always enabled, never behind a countdown. An inescapable overlay is the
+  pattern Play associates with malware; it would get the app removed, and it
+  would also just be wrong.
+- **"Stop polling when the foreground app is not limited" cannot be taken
+  literally** — stopping would make it impossible to notice the user switching
+  INTO a limited app. `PollingPolicy` instead stops dead on screen-off, only
+  accumulates for limited apps, and backs off to 5s after 10 idle minutes. The
+  rules are unit tested.
+- **Read-to-continue is fed by the reader's lifecycle-driven ReadingTimer**, not
+  by a wall-clock deadline. That is what makes "genuine foreground reading"
+  true: backgrounding the reader stops the timer, so no seconds accrue.
+- **The HOME intent-filter lives on an activity-alias, not on HomeActivity.**
+  Disabling the alias is what powers "keep the features without the launcher".
+  HomeActivity keeps its own LAUNCHER filter so the user can always reach
+  settings to undo it.
 - **Background images are fetched, never hand-picked.**
   `tools/fetch_backgrounds.py` accepts a file only when Commons' machine-
   readable licence field says CC0/public domain, then

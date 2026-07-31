@@ -8,6 +8,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.obey.app.data.AppContainer
 import com.obey.app.data.apps.AppItem
 import com.obey.app.data.apps.AppRepository
+import com.obey.app.data.limits.FocusSettings
+import com.obey.app.data.limits.LimitStatus
+import com.obey.app.data.limits.LimitsRepository
 import com.obey.app.data.reader.ReaderRepository
 import com.obey.app.data.reader.SavedVerse
 import com.obey.app.data.settings.SettingsRepository
@@ -52,12 +55,18 @@ sealed interface HomeMode {
     data object Appearance : HomeMode
     data object SavedVerses : HomeMode
     data object Notifications : HomeMode
+    data object Focus : HomeMode
+    data object Permissions : HomeMode
+    data object OffRamp : HomeMode
+    data object Data : HomeMode
+    data object About : HomeMode
 }
 
 class HomeViewModel(
     private val appRepository: AppRepository,
     private val settingsRepository: SettingsRepository,
     private val verseRepository: VerseRepository,
+    private val limitsRepository: LimitsRepository,
     private val readerRepository: ReaderRepository,
     private val backgroundCatalog: BackgroundCatalog,
     private val backgroundAnalyzer: BackgroundAnalyzer,
@@ -234,6 +243,107 @@ class HomeViewModel(
     fun openNotificationSettings() {
         _mode.value = HomeMode.Notifications
     }
+
+    fun openFocus() {
+        _mode.value = HomeMode.Focus
+        refreshLimits()
+    }
+
+    fun openPermissions() {
+        _mode.value = HomeMode.Permissions
+    }
+
+    fun openOffRamp() {
+        _mode.value = HomeMode.OffRamp
+    }
+
+    fun openData() {
+        _mode.value = HomeMode.Data
+    }
+
+    fun openAbout() {
+        _mode.value = HomeMode.About
+    }
+
+    /** Saved verses as JSON, for the user to keep somewhere we do not control. */
+    fun exportSavedVerses(onReady: (String) -> Unit) = viewModelScope.launch {
+        val translation = settingsRepository.translation.first()
+        val verses = readerRepository.savedVerses(translation)
+        val json = buildString {
+            append("{\n  \"translation\": \"").append(translation).append("\",\n  \"verses\": [\n")
+            verses.forEachIndexed { index, verse ->
+                append("    {\"reference\": ").append(quote(verse.reference))
+                append(", \"text\": ").append(quote(verse.text))
+                append(", \"note\": ").append(quote(verse.note ?: ""))
+                append(", \"savedAt\": ").append(verse.savedAt).append("}")
+                if (index != verses.lastIndex) append(",")
+                append("\n")
+            }
+            append("  ]\n}")
+        }
+        onReady(json)
+    }
+
+    private fun quote(value: String): String =
+        "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ") + "\""
+
+    fun clearVerseHistory() = viewModelScope.launch {
+        verseRepository.clearHistory()
+        verseRepository.invalidate()
+    }
+
+    fun resetOnboarding() = viewModelScope.launch {
+        settingsRepository.setOnboardingComplete(false)
+        returnToIdle()
+    }
+
+    // ---- focus limits ------------------------------------------------------
+
+    private val _limitStatuses = MutableStateFlow<List<LimitStatus>>(emptyList())
+    val limitStatuses: StateFlow<List<LimitStatus>> = _limitStatuses.asStateFlow()
+
+    val focusSettings: StateFlow<FocusSettings> = settingsRepository.focusSettings
+        .stateIn(viewModelScope, SharingStarted.Eagerly, FocusSettings())
+
+    private fun refreshLimits() = viewModelScope.launch {
+        _limitStatuses.value = limitsRepository.enabledLimits().mapNotNull {
+            limitsRepository.statusFor(it.packageName)
+        }
+    }
+
+    /**
+     * @param onLimitsChanged lets the caller start or stop the monitor service;
+     *   the ViewModel has no business touching a Context.
+     */
+    fun setLimit(
+        packageName: String,
+        seconds: Int,
+        onLimitsChanged: (hasLimits: Boolean) -> Unit,
+    ) = viewModelScope.launch {
+        limitsRepository.setLimit(packageName, seconds)
+        refreshLimits()
+        onLimitsChanged(limitsRepository.enabledLimits().isNotEmpty())
+    }
+
+    fun removeLimit(
+        packageName: String,
+        onLimitsChanged: (hasLimits: Boolean) -> Unit,
+    ) = viewModelScope.launch {
+        limitsRepository.removeLimit(packageName)
+        refreshLimits()
+        onLimitsChanged(limitsRepository.enabledLimits().isNotEmpty())
+    }
+
+    fun setFocusSettings(settings: FocusSettings) = viewModelScope.launch {
+        settingsRepository.setFocusReadMinutes(settings.readMinutes)
+        settingsRepository.setFocusWaitSeconds(settings.waitSeconds)
+        settingsRepository.setFocusAllowRead(settings.allowRead)
+        settingsRepository.setFocusAllowWait(settings.allowWait)
+    }
+
+    /** Human label for a package, falling back to the package name. */
+    fun labelFor(packageName: String): String =
+        allApps.value.firstOrNull { it.packageName == packageName }?.displayLabel ?: packageName
 
     // ---- saved verses ------------------------------------------------------
 
@@ -464,6 +574,7 @@ class HomeViewModel(
                     appRepository = container.appRepository,
                     settingsRepository = container.settingsRepository,
                     verseRepository = container.verseRepository,
+                    limitsRepository = container.limitsRepository,
                     readerRepository = container.readerRepository,
                     backgroundCatalog = container.backgroundCatalog,
                     backgroundAnalyzer = container.backgroundAnalyzer,

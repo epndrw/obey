@@ -37,6 +37,15 @@ import com.obey.app.reader.ReaderActivity
 import com.obey.app.reader.SavedVersesScreen
 import com.obey.app.settings.AppearanceScreen
 import com.obey.app.settings.NotificationSettingsScreen
+import com.obey.app.limits.LimitPermissions
+import com.obey.app.limits.UsageMonitorService
+import com.obey.app.settings.AboutScreen
+import com.obey.app.settings.DataScreen
+import com.obey.app.settings.FocusScreen
+import com.obey.app.settings.shareExport
+import com.obey.app.settings.LauncherRole
+import com.obey.app.settings.OffRampScreen
+import com.obey.app.settings.PermissionsScreen
 import com.obey.app.settings.SettingsScreen
 import com.obey.app.settings.VersePrioritiesScreen
 import com.obey.app.theme.BackgroundSource
@@ -139,6 +148,8 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
     val savedQuery by viewModel.savedQuery.collectAsStateWithLifecycle()
     val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
     val notificationTimes by viewModel.notificationTimes.collectAsStateWithLifecycle()
+    val limitStatuses by viewModel.limitStatuses.collectAsStateWithLifecycle()
+    val focusSettings by viewModel.focusSettings.collectAsStateWithLifecycle()
 
     val scheduler = remember(context) { VerseAlarmScheduler(context) }
     val canScheduleExact = remember(resumeTick) { scheduler.canScheduleExact() }
@@ -305,6 +316,11 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
             onOpenAppearance = viewModel::openAppearance,
             onOpenSaved = viewModel::openSavedVerses,
             onOpenNotifications = viewModel::openNotificationSettings,
+            onOpenFocus = viewModel::openFocus,
+            onOpenPermissions = viewModel::openPermissions,
+            onOpenOffRamp = viewModel::openOffRamp,
+            onOpenData = viewModel::openData,
+            onOpenAbout = viewModel::openAbout,
             onClose = viewModel::returnToIdle,
         )
 
@@ -322,6 +338,51 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
             onDelete = viewModel::deleteSaved,
             onNoteChange = viewModel::setSavedNote,
             onClose = viewModel::openSettings,
+        )
+
+        HomeMode.Data -> DataScreen(
+            onExportSavedVerses = {
+                viewModel.exportSavedVerses { json -> shareExport(context, json) }
+            },
+            onClearVerseHistory = viewModel::clearVerseHistory,
+            onResetOnboarding = viewModel::resetOnboarding,
+            onClose = viewModel::returnToIdle,
+        )
+
+        HomeMode.About -> AboutScreen(onClose = viewModel::returnToIdle)
+
+        HomeMode.Focus -> FocusScreen(
+            limits = limitStatuses,
+            focus = focusSettings,
+            allApps = allApps,
+            labelFor = viewModel::labelFor,
+            onSetLimit = { pkg, seconds ->
+                viewModel.setLimit(pkg, seconds) { hasLimits ->
+                    if (hasLimits) UsageMonitorService.start(context)
+                    else UsageMonitorService.stop(context)
+                }
+            },
+            onRemoveLimit = { pkg ->
+                viewModel.removeLimit(pkg) { hasLimits ->
+                    if (!hasLimits) UsageMonitorService.stop(context)
+                }
+            },
+            onFocusChange = viewModel::setFocusSettings,
+            onClose = viewModel::returnToIdle,
+        )
+
+        HomeMode.Permissions -> PermissionsScreen(
+            status = remember(resumeTick) { LimitPermissions.status(context) },
+            onClose = viewModel::returnToIdle,
+        )
+
+        HomeMode.OffRamp -> OffRampScreen(
+            launcherEnabled = remember(resumeTick) { LauncherRole.isLauncherEnabled(context) },
+            onSetLauncherEnabled = { enabled ->
+                LauncherRole.setLauncherEnabled(context, enabled)
+                viewModel.returnToIdle()
+            },
+            onClose = viewModel::returnToIdle,
         )
 
         HomeMode.Notifications -> NotificationSettingsScreen(

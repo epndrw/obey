@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.obey.app.data.limits.FocusSettings
 import com.obey.app.theme.BackgroundMode
 import com.obey.app.theme.ThemeFamily
 import com.obey.app.verse.CooldownWindow
@@ -118,6 +119,31 @@ class SettingsRepository(context: Context) {
 
     suspend fun setShareWordmark(enabled: Boolean) =
         store.edit { it[KEY_SHARE_WORDMARK] = enabled }.let {}
+
+    // ---- focus -------------------------------------------------------------
+
+    /** One flow so the overlay can never read a half-updated combination. */
+    val focusSettings: Flow<FocusSettings> = store.data.map { prefs ->
+        FocusSettings(
+            readMinutes = prefs[KEY_FOCUS_READ_MINUTES] ?: FocusSettings.DEFAULT_READ_MINUTES,
+            waitSeconds = prefs[KEY_FOCUS_WAIT_SECONDS] ?: FocusSettings.DEFAULT_WAIT_SECONDS,
+            allowRead = prefs[KEY_FOCUS_ALLOW_READ] ?: true,
+            allowWait = prefs[KEY_FOCUS_ALLOW_WAIT] ?: true,
+            allowClose = prefs[KEY_FOCUS_ALLOW_CLOSE] ?: true,
+        )
+    }
+
+    suspend fun setFocusReadMinutes(minutes: Int) =
+        store.edit { it[KEY_FOCUS_READ_MINUTES] = minutes }.let {}
+
+    suspend fun setFocusWaitSeconds(seconds: Int) =
+        store.edit { it[KEY_FOCUS_WAIT_SECONDS] = seconds }.let {}
+
+    suspend fun setFocusAllowRead(allow: Boolean) =
+        store.edit { it[KEY_FOCUS_ALLOW_READ] = allow }.let {}
+
+    suspend fun setFocusAllowWait(allow: Boolean) =
+        store.edit { it[KEY_FOCUS_ALLOW_WAIT] = allow }.let {}
 
     // ---- notifications -----------------------------------------------------
 
@@ -242,6 +268,11 @@ class SettingsRepository(context: Context) {
         private val KEY_SHARE_WORDMARK = booleanPreferencesKey("share_wordmark")
         private val KEY_NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         private val KEY_NOTIFICATION_TIMES = stringPreferencesKey("notification_times")
+        private val KEY_FOCUS_READ_MINUTES = intPreferencesKey("focus_read_minutes")
+        private val KEY_FOCUS_WAIT_SECONDS = intPreferencesKey("focus_wait_seconds")
+        private val KEY_FOCUS_ALLOW_READ = booleanPreferencesKey("focus_allow_read")
+        private val KEY_FOCUS_ALLOW_WAIT = booleanPreferencesKey("focus_allow_wait")
+        private val KEY_FOCUS_ALLOW_CLOSE = booleanPreferencesKey("focus_allow_close")
 
         const val DEFAULT_TRANSLATION = "WEB"
         const val MAX_NOTIFICATION_TIMES = 4

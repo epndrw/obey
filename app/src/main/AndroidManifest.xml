@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!--
       Package visibility for API 30+. Declaring the launcher intent lets us
@@ -20,6 +21,20 @@
       when the permission is absent.
     -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!--
+      Focus limits. These two are the ENTIRE mechanism, and they exist precisely
+      so this app never needs AccessibilityService — see the architectural rule
+      in CLAUDE.md. PACKAGE_USAGE_STATS answers "which app is in front"; the
+      overlay draws above it.
+    -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <queries>
         <intent>
@@ -56,13 +71,37 @@
             android:windowSoftInputMode="adjustResize"
             android:configChanges="keyboardHidden|keyboard|orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|navigation"
             android:theme="@style/Theme.Obey">
+            <!--
+              Reachable from the app drawer even when the HOME alias below is
+              disabled, so "keep the features without the launcher" can never
+              lock the user out of their own settings.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          THE OFF-RAMP.
+
+          The HOME filter lives on an alias, not on the Activity, so it can be
+          switched off with setComponentEnabledSetting without touching anything
+          else. That is what powers "keep the features without the launcher":
+          Obey stops being a home screen while the monitor service, verse
+          notifications, reader and saved verses all carry on. Fully reversible.
+        -->
+        <activity-alias
+            android:name=".launcher.HomeAlias"
+            android:targetActivity=".launcher.HomeActivity"
+            android:exported="true"
+            android:enabled="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <!--
           The reader is its own Activity so a notification can deep-link to a
@@ -74,6 +113,30 @@
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Obey" />
+
+        <!--
+          Usage monitoring. specialUse because none of the predefined foreground
+          service types describe "watch which app is in front to enforce the
+          user's own screen-time limits"; the property below is the written
+          justification Play requires for that type.
+        -->
+        <service
+            android:name=".limits.UsageMonitorService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Monitors which app is in the foreground so the user's own daily app limits can be enforced and a reminder shown when one is reached." />
+        </service>
+
+        <receiver
+            android:name=".limits.MonitorBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".notification.VerseAlarmReceiver"

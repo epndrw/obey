@@ -212,6 +212,11 @@ class VerseRepository(
         selector = null
     }
 
+    /** Wipe the shown-history, so every verse becomes eligible again. */
+    suspend fun clearHistory() = withContext(Dispatchers.IO) {
+        dao.pruneHistoryBefore(System.currentTimeMillis())
+    }
+
     /** Settings changed: rebuild the selector so new weights apply next bucket. */
     fun invalidate() {
         selector = null

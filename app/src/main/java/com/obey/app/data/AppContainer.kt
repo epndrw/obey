@@ -3,6 +3,7 @@ package com.obey.app.data
 import android.content.Context
 import com.obey.app.data.apps.AppRepository
 import com.obey.app.data.settings.SettingsRepository
+import com.obey.app.data.limits.LimitsRepository
 import com.obey.app.data.reader.ReaderRepository
 import com.obey.app.data.theme.BackgroundCatalog
 import com.obey.app.data.verse.BibleTextSource
@@ -45,6 +46,10 @@ class AppContainer(private val context: Context) {
     /** Shared so the reader and the verse system open the Bible file once. */
     private val bibleTextSource: BibleTextSource by lazy {
         BibleTextSource(context.applicationContext)
+    }
+
+    val limitsRepository: LimitsRepository by lazy {
+        LimitsRepository(database.limitsDao())
     }
 
     val readerRepository: ReaderRepository by lazy {

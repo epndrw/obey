@@ -10,7 +10,10 @@ import com.obey.app.data.AppContainer
 import com.obey.app.data.reader.ChapterContent
 import com.obey.app.data.reader.ReaderRepository
 import com.obey.app.data.reader.ReadingTimer
+import com.obey.app.data.limits.BypassReason
+import com.obey.app.data.limits.LimitsRepository
 import com.obey.app.data.settings.SettingsRepository
+import com.obey.app.limits.ReadToContinue
 import com.obey.app.data.verse.BibleBook
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -27,7 +30,16 @@ import kotlinx.coroutines.launch
 class ReaderViewModel(
     private val readerRepository: ReaderRepository,
     private val settingsRepository: SettingsRepository,
+    private val limitsRepository: LimitsRepository,
 ) : ViewModel() {
+
+    /** Set when a read-to-continue challenge is satisfied, so the UI can say so. */
+    private val _readingChallengeCompleted = MutableStateFlow(false)
+    val readingChallengeCompleted: StateFlow<Boolean> =
+        _readingChallengeCompleted.asStateFlow()
+
+    /** Live remaining seconds of any active challenge, for the reader banner. */
+    val challenge: StateFlow<ReadToContinue.Challenge?> = MutableStateFlow(ReadToContinue.active)
 
     private val _chapter = MutableStateFlow<ChapterContent?>(null)
     val chapter: StateFlow<ChapterContent?> = _chapter.asStateFlow()
@@ -57,7 +69,21 @@ class ReaderViewModel(
      */
     private val timer = ReadingTimer(
         monotonicMillis = { SystemClock.elapsedRealtime() },
-        persist = { seconds -> readerRepository.addReadingSeconds(seconds) },
+        persist = { seconds ->
+            readerRepository.addReadingSeconds(seconds)
+            // Feed the same lifecycle-driven seconds to any read-to-continue
+            // challenge. Routing through here is what guarantees only genuine
+            // foreground reading counts: the timer is already stopped on pause.
+            ReadToContinue.credit(seconds)?.let { completed ->
+                limitsRepository.grantBypass(
+                    packageName = completed.packageName,
+                    durationMillis = ReadToContinue.GRANT_MILLIS,
+                    reason = BypassReason.READ,
+                )
+                ReadToContinue.clear()
+                _readingChallengeCompleted.value = true
+            }
+        },
     )
     private var flushJob: Job? = null
 
@@ -206,7 +232,11 @@ class ReaderViewModel(
 
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                ReaderViewModel(container.readerRepository, container.settingsRepository)
+                ReaderViewModel(
+                    container.readerRepository,
+                    container.settingsRepository,
+                    container.limitsRepository,
+                )
             }
         }
     }
