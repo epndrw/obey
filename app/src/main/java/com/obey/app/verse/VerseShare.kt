@@ -65,10 +65,17 @@ object VerseShare {
         format: ShareFormat = ShareFormat.STORY,
     ) {
         val uri = runCatching {
-            val bitmap = render(context, verse, background, plan, includeWordmark, format)
-            val file = write(context, bitmap, format)
-            bitmap.recycle()
-            fileUri(context, file)
+            // Render BOTH variants: the story shape for feeds and the square for
+            // posts. Sharing hands over [format]; the other stays in the cache so
+            // a future format picker costs nothing to add.
+            var shared: File? = null
+            for (variant in ShareFormat.entries) {
+                val bitmap = render(context, verse, background, plan, includeWordmark, variant)
+                val file = write(context, bitmap, variant)
+                bitmap.recycle()
+                if (variant == format) shared = file
+            }
+            fileUri(context, requireNotNull(shared))
         }.getOrNull()
 
         if (uri == null) {
