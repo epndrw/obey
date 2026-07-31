@@ -118,7 +118,11 @@ current as of 2026-07-30, see `gradle/libs.versions.toml`.
 - `settings/SettingsScreen.kt` — auto-launch-single-result and the opt-in
   double-tap-to-lock toggle.
 - `theme/` — the design tokens.
-- `verse/`, `limits/`, `reader/`, `ui/` are still empty stubs.
+- `reader/` — `ReaderActivity` (chapter reader, serif, swipe chapters, book
+  picker, text size) and `SavedVersesScreen`.
+- `notification/` — channel, `VerseAlarmScheduler`, alarm/boot/action receivers,
+  and the nightly `MaintenanceWorker`.
+- `limits/` and `ui/` are still empty stubs.
 
 ### Design decisions worth not re-litigating
 - **Two app tables, not one.** `cached_apps` is wiped and rewritten on every
@@ -169,6 +173,26 @@ current as of 2026-07-30, see `gradle/libs.versions.toml`.
 - **Compositing is done in sRGB, contrast in linear light.** That is not
   pedantry: blending in linear space or comparing in sRGB both produce scrims
   that look right in a preview and fail on a device.
+- **The reader is its own Activity.** A notification must be able to deep-link
+  to a verse without routing through the launcher surface first.
+- **The reading timer uses a MONOTONIC clock** (`SystemClock.elapsedRealtime`),
+  never wall time: an NTP correction or a user clock change would otherwise
+  invent or erase reading time. Spans over 2 hours are discarded as
+  screen-left-open. It flushes every 30s so a process kill loses seconds, not
+  a session. Driven by Activity lifecycle, not composition.
+- **Exact alarms, but `USE_EXACT_ALARM` is deliberately NOT declared.** Play
+  restricts that to alarm-clock and calendar apps; a daily verse is neither.
+  We declare the user-revocable `SCHEDULE_EXACT_ALARM` and fall back to
+  `setAndAllowWhileIdle` when it is absent — a verse a few minutes late beats
+  no verse and a policy rejection.
+- **Alarms are one-shot and re-armed on every fire**, and again on
+  `BOOT_COMPLETED`, because alarms do not survive a reboot. The receiver
+  re-arms even when a delivery is skipped, or the schedule would silently die
+  after one disabled day.
+- **WorkManager is only for the nightly maintenance job.** Its 15-minute
+  minimum period makes it useless for "a verse at 09:00".
+- **`POST_NOTIFICATIONS` is requested when the user enables notifications**,
+  not at launch, so the system dialog has obvious context.
 - **Background images are fetched, never hand-picked.**
   `tools/fetch_backgrounds.py` accepts a file only when Commons' machine-
   readable licence field says CC0/public domain, then

@@ -65,6 +65,34 @@
     <string name="verse_action_share">Share as image</string>
     <string name="verse_action_next">Next verse</string>
     <string name="verse_action_why">Why this verse?</string>
+    <string name="verse_action_copy">Copy</string>
+    <string name="verse_copied">Copied</string>
+
+    <!-- Reader -->
+    <string name="reader_close">Close</string>
+    <string name="reader_open">Read</string>
+
+    <!-- Saved verses -->
+    <string name="saved_title">Saved</string>
+    <string name="saved_empty">Nothing saved yet. Long-press a verse to keep it.</string>
+    <string name="saved_search_hint">Search saved verses</string>
+    <string name="saved_note_hint">Add a note</string>
+    <string name="saved_delete">Delete</string>
+    <string name="saved_open">Saved verses</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_daily_verse">Daily verse</string>
+    <string name="notif_channel_daily_verse_desc">A verse at the times you choose. Silent by default.</string>
+    <string name="notif_action_read_chapter">Read chapter</string>
+    <string name="notif_settings_title">Daily verse</string>
+    <string name="notif_settings_enable">Send me a verse</string>
+    <string name="notif_settings_times">Times</string>
+    <string name="notif_settings_times_body">Up to four a day. Tap a time to remove it.</string>
+    <string name="notif_settings_add_time">Add a time</string>
+    <string name="notif_settings_inexact">Exact alarms are not permitted, so verses may arrive a few minutes late. You can allow them in Android settings.</string>
+    <string name="notif_settings_allow_exact">Allow exact timing</string>
+    <string name="share_wordmark_title">Wordmark on shared images</string>
+    <string name="share_wordmark_body">A small “OBEY” in the corner of images you share.</string>
     <string name="verse_why_pool">Chosen from “%1$s”.</string>
     <string name="verse_why_struggle">Chosen from “%1$s”, for %2$s.</string>
 

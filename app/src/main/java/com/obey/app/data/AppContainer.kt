@@ -3,7 +3,9 @@ package com.obey.app.data
 import android.content.Context
 import com.obey.app.data.apps.AppRepository
 import com.obey.app.data.settings.SettingsRepository
+import com.obey.app.data.reader.ReaderRepository
 import com.obey.app.data.theme.BackgroundCatalog
+import com.obey.app.data.verse.BibleTextSource
 import com.obey.app.data.verse.VerseRepository
 import com.obey.app.theme.legibility.BackgroundAnalyzer
 import com.obey.app.data.weather.NullWeatherProvider
@@ -36,6 +38,20 @@ class AppContainer(private val context: Context) {
             dao = database.verseDao(),
             themeDao = database.themeDao(),
             settings = settingsRepository,
+            bible = bibleTextSource,
+        )
+    }
+
+    /** Shared so the reader and the verse system open the Bible file once. */
+    private val bibleTextSource: BibleTextSource by lazy {
+        BibleTextSource(context.applicationContext)
+    }
+
+    val readerRepository: ReaderRepository by lazy {
+        ReaderRepository(
+            dao = database.readerDao(),
+            themeDao = database.themeDao(),
+            bible = bibleTextSource,
         )
     }
 

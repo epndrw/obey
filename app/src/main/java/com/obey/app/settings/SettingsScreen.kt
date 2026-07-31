@@ -31,6 +31,8 @@ fun SettingsScreen(
     onGrantDeviceAdmin: () -> Unit,
     onOpenVersePriorities: () -> Unit,
     onOpenAppearance: () -> Unit,
+    onOpenSaved: () -> Unit,
+    onOpenNotifications: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -78,6 +80,14 @@ fun SettingsScreen(
 
         TextButton(onClick = onOpenAppearance) {
             Text(stringResource(R.string.appearance_open), style = AppListItemStyle)
+        }
+
+        TextButton(onClick = onOpenSaved) {
+            Text(stringResource(R.string.saved_open), style = AppListItemStyle)
+        }
+
+        TextButton(onClick = onOpenNotifications) {
+            Text(stringResource(R.string.notif_settings_title), style = AppListItemStyle)
         }
 
         TextButton(onClick = onClose, modifier = Modifier.padding(top = 32.dp)) {

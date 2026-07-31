@@ -8,6 +8,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.obey.app.data.AppContainer
 import com.obey.app.data.apps.AppItem
 import com.obey.app.data.apps.AppRepository
+import com.obey.app.data.reader.ReaderRepository
+import com.obey.app.data.reader.SavedVerse
 import com.obey.app.data.settings.SettingsRepository
 import com.obey.app.data.theme.BackgroundCatalog
 import com.obey.app.data.verse.DisplayVerse
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.delay
@@ -47,12 +50,15 @@ sealed interface HomeMode {
     data object Settings : HomeMode
     data object VersePriorities : HomeMode
     data object Appearance : HomeMode
+    data object SavedVerses : HomeMode
+    data object Notifications : HomeMode
 }
 
 class HomeViewModel(
     private val appRepository: AppRepository,
     private val settingsRepository: SettingsRepository,
     private val verseRepository: VerseRepository,
+    private val readerRepository: ReaderRepository,
     private val backgroundCatalog: BackgroundCatalog,
     private val backgroundAnalyzer: BackgroundAnalyzer,
     weatherProvider: WeatherProvider,
@@ -124,6 +130,9 @@ class HomeViewModel(
 
     val grayscale: StateFlow<Boolean> = settingsRepository.grayscale
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val shareWordmark: StateFlow<Boolean> = settingsRepository.shareWordmark
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     val themeFamily: StateFlow<ThemeFamily> = settingsRepository.themeFamily
         .stateIn(viewModelScope, SharingStarted.Eagerly, ThemeFamily.DEFAULT)
@@ -215,6 +224,85 @@ class HomeViewModel(
 
     fun openAppearance() {
         _mode.value = HomeMode.Appearance
+    }
+
+    fun openSavedVerses() {
+        _mode.value = HomeMode.SavedVerses
+        refreshSaved()
+    }
+
+    fun openNotificationSettings() {
+        _mode.value = HomeMode.Notifications
+    }
+
+    // ---- saved verses ------------------------------------------------------
+
+    private val _savedQuery = MutableStateFlow("")
+    val savedQuery: StateFlow<String> = _savedQuery.asStateFlow()
+
+    private val _savedVerses = MutableStateFlow<List<SavedVerse>>(emptyList())
+    val savedVerses: StateFlow<List<SavedVerse>> = _savedVerses.asStateFlow()
+
+    fun onSavedQueryChange(query: String) {
+        _savedQuery.value = query
+        refreshSaved()
+    }
+
+    private fun refreshSaved() = viewModelScope.launch {
+        val code = settingsRepository.translation.first()
+        _savedVerses.value = readerRepository.searchSaved(_savedQuery.value, code)
+    }
+
+    fun deleteSaved(verse: SavedVerse) = viewModelScope.launch {
+        readerRepository.unsave(verse.verseId)
+        refreshSaved()
+    }
+
+    fun setSavedNote(verse: SavedVerse, note: String) = viewModelScope.launch {
+        readerRepository.setNote(verse.verseId, note)
+        refreshSaved()
+    }
+
+    // ---- notifications -----------------------------------------------------
+
+    val notificationsEnabled: StateFlow<Boolean> = settingsRepository.notificationsEnabled
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val notificationTimes: StateFlow<List<Int>> = settingsRepository.notificationTimes
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /**
+     * Re-arms alarms on every change. The scheduler cancels first, so this is
+     * idempotent and cannot leave orphaned alarms for removed times.
+     */
+    fun setNotificationsEnabled(enabled: Boolean, reschedule: (Boolean, List<Int>) -> Unit) =
+        viewModelScope.launch {
+            settingsRepository.setNotificationsEnabled(enabled)
+            reschedule(enabled, settingsRepository.notificationTimes.first())
+        }
+
+    fun setNotificationTimes(times: List<Int>, reschedule: (Boolean, List<Int>) -> Unit) =
+        viewModelScope.launch {
+            settingsRepository.setNotificationTimes(times)
+            val stored = settingsRepository.notificationTimes.first()
+            reschedule(settingsRepository.notificationsEnabled.first(), stored)
+        }
+
+    fun setShareWordmark(enabled: Boolean) = viewModelScope.launch {
+        settingsRepository.setShareWordmark(enabled)
+    }
+
+    /**
+     * Resolve the on-screen verse back to a concrete reference and hand it to
+     * the caller to open. The corpus stores a verse id, not a book number, so
+     * this lookup is what makes "tap the verse" land in the right chapter.
+     */
+    fun openReaderFor(
+        verse: DisplayVerse,
+        open: (book: Int, chapter: Int, verse: Int) -> Unit,
+    ) = viewModelScope.launch {
+        val reference = verseRepository.referenceOf(verse.verseId) ?: return@launch
+        open(reference.bookNumber, reference.chapter, reference.verse)
     }
 
     // ---- verse actions -----------------------------------------------------
@@ -376,6 +464,7 @@ class HomeViewModel(
                     appRepository = container.appRepository,
                     settingsRepository = container.settingsRepository,
                     verseRepository = container.verseRepository,
+                    readerRepository = container.readerRepository,
                     backgroundCatalog = container.backgroundCatalog,
                     backgroundAnalyzer = container.backgroundAnalyzer,
                     weatherProvider = container.weatherProvider,

@@ -185,6 +185,25 @@ class VerseRepository(
     suspend fun isSaved(verseId: String): Boolean =
         withContext(Dispatchers.IO) { themeDao.isSaved(verseId) }
 
+    /** Resolve a corpus verse id back to a concrete reference for deep links. */
+    suspend fun referenceOf(verseId: String): VerseRef? = withContext(Dispatchers.IO) {
+        dao.corpus().firstOrNull { it.verseId == verseId }?.let {
+            VerseRef(it.bookNumber, it.chapter, it.verseStart)
+        }
+    }
+
+    /**
+     * Nightly housekeeping: pick up any corpus additions shipped in an update,
+     * and drop history too old to affect the longest cooldown.
+     */
+    suspend fun runMaintenance() = withContext(Dispatchers.IO) {
+        seedMutex.withLock {
+            if (dao.corpusSize() == 0) seedCorpus()
+        }
+        dao.pruneHistoryBefore(System.currentTimeMillis() - HISTORY_RETENTION_DAYS * MILLIS_PER_DAY)
+        selector = null
+    }
+
     /** Settings changed: rebuild the selector so new weights apply next bucket. */
     fun invalidate() {
         selector = null

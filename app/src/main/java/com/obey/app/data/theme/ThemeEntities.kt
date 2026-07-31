@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Upsert
 import com.obey.app.theme.legibility.LegibilityPlan
 import com.obey.app.theme.legibility.TextTone
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Cached output of the legibility analysis.
@@ -41,11 +42,16 @@ data class LegibilityCacheEntity(
     }
 }
 
-/** Verses the user chose to keep. */
+/** Verses the user chose to keep, with an optional personal note. */
 @Entity(tableName = "saved_verses")
 data class SavedVerseEntity(
     @PrimaryKey val verseId: String,
     val savedAt: Long,
+    val bookNumber: Int = 0,
+    val chapter: Int = 0,
+    val verseStart: Int = 0,
+    val verseEnd: Int = 0,
+    val note: String? = null,
 )
 
 @Dao
@@ -65,4 +71,13 @@ interface ThemeDao {
 
     @Query("SELECT EXISTS(SELECT 1 FROM saved_verses WHERE verseId = :verseId)")
     suspend fun isSaved(verseId: String): Boolean
+
+    @Query("SELECT * FROM saved_verses ORDER BY savedAt DESC")
+    fun observeSaved(): Flow<List<SavedVerseEntity>>
+
+    @Query("SELECT * FROM saved_verses ORDER BY savedAt DESC")
+    suspend fun allSaved(): List<SavedVerseEntity>
+
+    @Query("UPDATE saved_verses SET note = :note WHERE verseId = :verseId")
+    suspend fun setNote(verseId: String, note: String?)
 }

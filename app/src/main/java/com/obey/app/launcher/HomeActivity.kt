@@ -25,14 +25,25 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.obey.app.ObeyApplication
 import com.obey.app.R
+import android.Manifest
+import android.os.Build
+import android.provider.Settings
 import androidx.compose.ui.graphics.Color
+import androidx.core.app.NotificationManagerCompat
+import com.obey.app.notification.MaintenanceWorker
+import com.obey.app.notification.VerseAlarmScheduler
+import com.obey.app.notification.VerseNotifications
+import com.obey.app.reader.ReaderActivity
+import com.obey.app.reader.SavedVersesScreen
 import com.obey.app.settings.AppearanceScreen
+import com.obey.app.settings.NotificationSettingsScreen
 import com.obey.app.settings.SettingsScreen
 import com.obey.app.settings.VersePrioritiesScreen
 import com.obey.app.theme.BackgroundSource
 import com.obey.app.theme.BackgroundSurface
 import com.obey.app.theme.ObeyTheme
 import com.obey.app.theme.grayscale
+import com.obey.app.verse.ShareableVerse
 import com.obey.app.verse.VerseActionsSheet
 import com.obey.app.verse.VerseShare
 
@@ -123,6 +134,35 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
     val fixedSlug by viewModel.fixedSlug.collectAsStateWithLifecycle()
     val sheetVerse by viewModel.sheetVerse.collectAsStateWithLifecycle()
     val sheetVerseSaved by viewModel.sheetVerseSaved.collectAsStateWithLifecycle()
+    val shareWordmark by viewModel.shareWordmark.collectAsStateWithLifecycle()
+    val savedVerses by viewModel.savedVerses.collectAsStateWithLifecycle()
+    val savedQuery by viewModel.savedQuery.collectAsStateWithLifecycle()
+    val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
+    val notificationTimes by viewModel.notificationTimes.collectAsStateWithLifecycle()
+
+    val scheduler = remember(context) { VerseAlarmScheduler(context) }
+    val canScheduleExact = remember(resumeTick) { scheduler.canScheduleExact() }
+    val notificationPermissionGranted = remember(resumeTick) {
+        NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { /* onResume re-reads the state. */ }
+
+    // Arming alarms lives here, not in the ViewModel: it needs a Context and is
+    // a platform side effect, not app state.
+    val reschedule: (Boolean, List<Int>) -> Unit = remember(scheduler) {
+        { enabled, times ->
+            if (enabled) {
+                VerseNotifications.ensureChannel(context)
+                scheduler.scheduleAll(times)
+                MaintenanceWorker.enqueue(context)
+            } else {
+                scheduler.cancelAll(times)
+            }
+        }
+    }
 
     // Re-read on every resume: both can change while we're in the background.
     val isDefaultLauncher = remember(resumeTick) { DefaultLauncher.isDefault(context) }
@@ -169,7 +209,18 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
             isSaved = sheetVerseSaved,
             onDismiss = viewModel::dismissVerseActions,
             onToggleSave = viewModel::toggleSaveVerse,
-            onShare = { VerseShare.share(context, target) },
+            onShare = {
+                // Themed render: same background and the same legibility plan
+                // the home screen is using, so a shared image can never be
+                // less readable than the app itself.
+                VerseShare.shareImage(
+                    context = context,
+                    verse = ShareableVerse(target.reference, target.text),
+                    background = background,
+                    plan = legibility,
+                    includeWordmark = shareWordmark,
+                )
+            },
             onNextVerse = viewModel::nextVerse,
         )
     }
@@ -195,7 +246,15 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
             legibility = legibility,
             onAppClick = viewModel::launch,
             onAppLongClick = viewModel::showActions,
-            onVerseClick = { /* TODO(prompt-4): open the chapter reader */ },
+            onVerseClick = {
+                verse?.let { current ->
+                    viewModel.openReaderFor(current) { book, chapter, verseNumber ->
+                        context.startActivity(
+                            ReaderActivity.intent(context, book, chapter, verseNumber),
+                        )
+                    }
+                }
+            },
             onVerseLongClick = viewModel::showVerseActions,
             onOpenSettings = viewModel::openSettings,
             modifier = Modifier.homeGestures { gesture ->
@@ -244,7 +303,58 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
             },
             onOpenVersePriorities = viewModel::openVersePriorities,
             onOpenAppearance = viewModel::openAppearance,
+            onOpenSaved = viewModel::openSavedVerses,
+            onOpenNotifications = viewModel::openNotificationSettings,
             onClose = viewModel::returnToIdle,
+        )
+
+        HomeMode.SavedVerses -> SavedVersesScreen(
+            verses = savedVerses,
+            query = savedQuery,
+            onQueryChange = viewModel::onSavedQueryChange,
+            onOpen = { saved ->
+                context.startActivity(
+                    ReaderActivity.intent(
+                        context, saved.bookNumber, saved.chapter, saved.verseStart,
+                    ),
+                )
+            },
+            onDelete = viewModel::deleteSaved,
+            onNoteChange = viewModel::setSavedNote,
+            onClose = viewModel::openSettings,
+        )
+
+        HomeMode.Notifications -> NotificationSettingsScreen(
+            enabled = notificationsEnabled,
+            times = notificationTimes,
+            canScheduleExact = canScheduleExact,
+            shareWordmark = shareWordmark,
+            onEnabledChange = { wanted ->
+                // Ask for POST_NOTIFICATIONS here rather than at launch: this is
+                // the moment the user has actually said they want notifications,
+                // so the system dialog has obvious context.
+                if (wanted &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    !notificationPermissionGranted
+                ) {
+                    notificationPermissionLauncher.launch(
+                        Manifest.permission.POST_NOTIFICATIONS,
+                    )
+                }
+                viewModel.setNotificationsEnabled(wanted, reschedule)
+            },
+            onTimesChange = { viewModel.setNotificationTimes(it, reschedule) },
+            onRequestExactAlarms = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    runCatching {
+                        context.startActivity(
+                            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM),
+                        )
+                    }
+                }
+            },
+            onShareWordmarkChange = viewModel::setShareWordmark,
+            onClose = viewModel::openSettings,
         )
 
         HomeMode.Appearance -> AppearanceScreen(

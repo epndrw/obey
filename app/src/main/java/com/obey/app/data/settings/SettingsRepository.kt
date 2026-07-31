@@ -98,6 +98,60 @@ class SettingsRepository(context: Context) {
     suspend fun setGrayscale(enabled: Boolean) =
         store.edit { it[KEY_GRAYSCALE] = enabled }.let {}
 
+    // ---- reader ------------------------------------------------------------
+
+    /** Multiplier on the reader's base 18sp. */
+    val readerTextScale: Flow<Float> =
+        store.data.map { (it[KEY_READER_TEXT_SCALE] ?: 1.0f).coerceIn(0.8f, 1.6f) }
+
+    suspend fun setReaderTextScale(scale: Float) =
+        store.edit { it[KEY_READER_TEXT_SCALE] = scale.coerceIn(0.8f, 1.6f) }.let {}
+
+    val translation: Flow<String> =
+        store.data.map { it[KEY_TRANSLATION] ?: DEFAULT_TRANSLATION }
+
+    suspend fun setTranslation(code: String) =
+        store.edit { it[KEY_TRANSLATION] = code }.let {}
+
+    /** Whether shared images carry the Obey wordmark. */
+    val shareWordmark: Flow<Boolean> = store.data.map { it[KEY_SHARE_WORDMARK] ?: true }
+
+    suspend fun setShareWordmark(enabled: Boolean) =
+        store.edit { it[KEY_SHARE_WORDMARK] = enabled }.let {}
+
+    // ---- notifications -----------------------------------------------------
+
+    val notificationsEnabled: Flow<Boolean> =
+        store.data.map { it[KEY_NOTIFICATIONS_ENABLED] ?: false }
+
+    suspend fun setNotificationsEnabled(enabled: Boolean) =
+        store.edit { it[KEY_NOTIFICATIONS_ENABLED] = enabled }.let {}
+
+    /**
+     * Delivery times as minutes-past-midnight, sorted, 1..4 entries.
+     * Stored as CSV because DataStore's string-set is unordered and we care
+     * about order for display.
+     */
+    val notificationTimes: Flow<List<Int>> = store.data.map { prefs ->
+        prefs[KEY_NOTIFICATION_TIMES]
+            ?.split(",")
+            ?.mapNotNull { it.trim().toIntOrNull() }
+            ?.filter { it in 0..(24 * 60 - 1) }
+            ?.distinct()
+            ?.sorted()
+            ?.take(MAX_NOTIFICATION_TIMES)
+            ?: DEFAULT_NOTIFICATION_TIMES
+    }
+
+    suspend fun setNotificationTimes(minutes: List<Int>) = store.edit { prefs ->
+        prefs[KEY_NOTIFICATION_TIMES] = minutes
+            .filter { it in 0..(24 * 60 - 1) }
+            .distinct()
+            .sorted()
+            .take(MAX_NOTIFICATION_TIMES)
+            .joinToString(",")
+    }.let {}
+
     /**
      * Everything the [VerseSelector] needs, as one flow so a settings change
      * can't leave the selector reading a half-updated combination.
@@ -165,23 +219,34 @@ class SettingsRepository(context: Context) {
     suspend fun setOnboardingSeen(seen: Boolean) =
         store.edit { it[KEY_ONBOARDING_SEEN] = seen }.let {}
 
-    private companion object {
-        val KEY_AUTO_LAUNCH = booleanPreferencesKey("auto_launch_single_result")
-        val KEY_DOUBLE_TAP_LOCK = booleanPreferencesKey("double_tap_to_lock")
-        val KEY_ONBOARDING_SEEN = booleanPreferencesKey("onboarding_seen")
-        val KEY_FAVOURITES_SEEDED = booleanPreferencesKey("favourites_seeded")
-        val KEY_ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
-        val KEY_THEME = stringPreferencesKey("theme_id")
-        val KEY_STRUGGLE_TAGS = stringPreferencesKey("struggle_tags")
-        val KEY_WEIGHT_STRUGGLE = floatPreferencesKey("weight_struggle")
-        val KEY_WEIGHT_POPULAR = floatPreferencesKey("weight_popular")
-        val KEY_WEIGHT_CORE = floatPreferencesKey("weight_core")
-        val KEY_COOLDOWN_DAYS = intPreferencesKey("cooldown_days")
-        val KEY_ROTATION_HOURS = intPreferencesKey("rotation_hours")
-        val KEY_PER_SURFACE_COOLDOWN = booleanPreferencesKey("per_surface_cooldown")
-        val KEY_THEME_FAMILY = stringPreferencesKey("theme_family")
-        val KEY_BACKGROUND_MODE = stringPreferencesKey("background_mode")
-        val KEY_FIXED_BACKGROUND = stringPreferencesKey("fixed_background")
-        val KEY_GRAYSCALE = booleanPreferencesKey("grayscale")
+    companion object {
+        private val KEY_AUTO_LAUNCH = booleanPreferencesKey("auto_launch_single_result")
+        private val KEY_DOUBLE_TAP_LOCK = booleanPreferencesKey("double_tap_to_lock")
+        private val KEY_ONBOARDING_SEEN = booleanPreferencesKey("onboarding_seen")
+        private val KEY_FAVOURITES_SEEDED = booleanPreferencesKey("favourites_seeded")
+        private val KEY_ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
+        private val KEY_THEME = stringPreferencesKey("theme_id")
+        private val KEY_STRUGGLE_TAGS = stringPreferencesKey("struggle_tags")
+        private val KEY_WEIGHT_STRUGGLE = floatPreferencesKey("weight_struggle")
+        private val KEY_WEIGHT_POPULAR = floatPreferencesKey("weight_popular")
+        private val KEY_WEIGHT_CORE = floatPreferencesKey("weight_core")
+        private val KEY_COOLDOWN_DAYS = intPreferencesKey("cooldown_days")
+        private val KEY_ROTATION_HOURS = intPreferencesKey("rotation_hours")
+        private val KEY_PER_SURFACE_COOLDOWN = booleanPreferencesKey("per_surface_cooldown")
+        private val KEY_THEME_FAMILY = stringPreferencesKey("theme_family")
+        private val KEY_BACKGROUND_MODE = stringPreferencesKey("background_mode")
+        private val KEY_FIXED_BACKGROUND = stringPreferencesKey("fixed_background")
+        private val KEY_GRAYSCALE = booleanPreferencesKey("grayscale")
+        private val KEY_READER_TEXT_SCALE = floatPreferencesKey("reader_text_scale")
+        private val KEY_TRANSLATION = stringPreferencesKey("translation")
+        private val KEY_SHARE_WORDMARK = booleanPreferencesKey("share_wordmark")
+        private val KEY_NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
+        private val KEY_NOTIFICATION_TIMES = stringPreferencesKey("notification_times")
+
+        const val DEFAULT_TRANSLATION = "WEB"
+        const val MAX_NOTIFICATION_TIMES = 4
+
+        /** One verse, mid-morning. Deliberately modest until the user asks for more. */
+        val DEFAULT_NOTIFICATION_TIMES = listOf(9 * 60)
     }
 }

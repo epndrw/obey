@@ -10,6 +10,9 @@ import androidx.sqlite.execSQL
 import com.obey.app.data.apps.AppDao
 import com.obey.app.data.apps.AppPrefsEntity
 import com.obey.app.data.apps.CachedAppEntity
+import com.obey.app.data.reader.DailyReadingEntity
+import com.obey.app.data.reader.ReaderDao
+import com.obey.app.data.reader.ReadingProgressEntity
 import com.obey.app.data.theme.LegibilityCacheEntity
 import com.obey.app.data.theme.SavedVerseEntity
 import com.obey.app.data.theme.ThemeDao
@@ -25,8 +28,10 @@ import com.obey.app.data.verse.VerseHistoryEntity
         VerseHistoryEntity::class,
         LegibilityCacheEntity::class,
         SavedVerseEntity::class,
+        ReadingProgressEntity::class,
+        DailyReadingEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class ObeyDatabase : RoomDatabase() {
@@ -36,6 +41,8 @@ abstract class ObeyDatabase : RoomDatabase() {
     abstract fun verseDao(): VerseDao
 
     abstract fun themeDao(): ThemeDao
+
+    abstract fun readerDao(): ReaderDao
 
     companion object {
         /**
@@ -104,13 +111,50 @@ abstract class ObeyDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v3 -> v4 adds the reader tables and widens saved_verses with the
+         * reference columns and a note. The new saved_verses columns are
+         * nullable/defaulted so existing rows survive untouched.
+         */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS reading_progress (
+                        bookNumber INTEGER NOT NULL PRIMARY KEY,
+                        chapter INTEGER NOT NULL,
+                        verse INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                connection.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS daily_reading (
+                        epochDay INTEGER NOT NULL PRIMARY KEY,
+                        seconds INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                for (column in listOf(
+                    "bookNumber INTEGER NOT NULL DEFAULT 0",
+                    "chapter INTEGER NOT NULL DEFAULT 0",
+                    "verseStart INTEGER NOT NULL DEFAULT 0",
+                    "verseEnd INTEGER NOT NULL DEFAULT 0",
+                    "note TEXT",
+                )) {
+                    connection.execSQL("ALTER TABLE saved_verses ADD COLUMN $column")
+                }
+            }
+        }
+
         fun create(context: Context): ObeyDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 ObeyDatabase::class.java,
                 "obey.db",
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
     }
 }
