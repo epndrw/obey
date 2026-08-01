@@ -74,12 +74,15 @@ fun HomeSettingsSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
-        // Two thirds of the screen, per the reference design.
-        modifier = Modifier.fillMaxHeight(0.67f),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                // Two thirds of the screen, sized on the CONTENT rather than on
+                // the sheet itself. Constraining ModalBottomSheet directly left
+                // it anchored to the top of the screen instead of rising from
+                // the bottom, which is the opposite of what a bottom sheet is.
+                .fillMaxHeight(0.67f)
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = 24.dp),

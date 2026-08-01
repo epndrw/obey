@@ -292,4 +292,5 @@
     <string name="language_delete">Remove download</string>
     <string name="language_storage">Downloaded Bibles: %1$s</string>
     <string name="language_needs_network">No connection. Connect and try again.</string>
+    <string name="language_failed_reason">Unavailable (%1$s). Tap to retry.</string>
 </resources>

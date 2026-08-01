@@ -71,6 +71,10 @@ class LanguagePackWorker(
             }
 
             Result.success(workDataOf(KEY_CODE to code))
+        } catch (permanent: PermanentFailure) {
+            // Nothing about waiting will make a missing file appear.
+            Log.w(TAG, "language pack $code cannot be downloaded", permanent)
+            Result.failure(reason(permanent.message ?: "unavailable"))
         } catch (error: Exception) {
             Log.w(TAG, "language pack $code failed", error)
             retryOrFail(error.message ?: "download failed")
@@ -144,6 +148,9 @@ class LanguagePackWorker(
         if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure(reason(reason))
 
     private fun reason(message: String): Data = workDataOf(KEY_REASON to message)
+
+    /** A failure that retrying cannot fix. */
+    private class PermanentFailure(message: String) : Exception(message)
 
     companion object {
         const val KEY_CODE = "translation_code"

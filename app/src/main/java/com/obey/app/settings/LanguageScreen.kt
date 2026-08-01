@@ -166,7 +166,9 @@ private fun statusLabel(row: LanguageRow): String = when (val state = row.state)
         stringResource(R.string.language_downloading, (it * 100).toInt())
     } ?: stringResource(R.string.language_downloading_unknown)
 
-    is PackState.Failed -> stringResource(R.string.language_failed)
+    is PackState.Failed -> state.reason
+        ?.let { stringResource(R.string.language_failed_reason, it) }
+        ?: stringResource(R.string.language_failed)
     is PackState.Unpublished -> stringResource(R.string.language_unpublished)
 }
 

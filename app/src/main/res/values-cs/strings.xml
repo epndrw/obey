@@ -290,4 +290,5 @@
     <string name="language_delete">Odebrat stažené</string>
     <string name="language_storage">Stažené Bible: %1$s</string>
     <string name="language_needs_network">Bez připojení. Připoj se a zkus to znovu.</string>
+    <string name="language_failed_reason">Nedostupné (%1$s). Klepnutím to zkus znovu.</string>
 </resources>
