@@ -31,7 +31,11 @@ object StruggleTags {
         IDENTITY_AND_PURPOSE, DISCOURAGEMENT,
     )
 
-    const val REQUIRED_SELECTION = 3
+    /** Fewer than two and the rotation has nothing to alternate between. */
+    const val MIN_SELECTION = 2
+
+    /** Beyond seven, the lowest priority would come round barely ever. */
+    const val MAX_SELECTION = 7
 }
 
 /** One curated corpus entry. A reference plus metadata; the text lives in bible.db. */

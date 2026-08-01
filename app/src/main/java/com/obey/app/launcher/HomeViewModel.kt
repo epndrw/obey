@@ -16,6 +16,7 @@ import com.obey.app.data.language.LanguageRow
 import com.obey.app.data.limits.LimitsRepository
 import com.obey.app.data.reader.ReaderRepository
 import com.obey.app.data.reader.SavedVerse
+import com.obey.app.data.reader.VerseFolder
 import com.obey.app.data.settings.SettingsRepository
 import com.obey.app.data.theme.BackgroundCatalog
 import com.obey.app.data.verse.DisplayVerse
@@ -491,7 +492,16 @@ class HomeViewModel(
     val savedQuery: StateFlow<String> = _savedQuery.asStateFlow()
 
     private val _savedVerses = MutableStateFlow<List<SavedVerse>>(emptyList())
-    val savedVerses: StateFlow<List<SavedVerse>> = _savedVerses.asStateFlow()
+
+    /** Null means "All": every saved verse, filed or not. */
+    private val _selectedFolder = MutableStateFlow<Long?>(null)
+    val selectedFolder: StateFlow<Long?> = _selectedFolder.asStateFlow()
+
+    /** The search results, narrowed to the chosen folder. */
+    val savedVerses: StateFlow<List<SavedVerse>> =
+        combine(_savedVerses, _selectedFolder) { verses, folder ->
+            if (folder == null) verses else verses.filter { it.folderId == folder }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun onSavedQueryChange(query: String) {
         _savedQuery.value = query
@@ -501,6 +511,37 @@ class HomeViewModel(
     private fun refreshSaved() = viewModelScope.launch {
         val code = settingsRepository.translation.first()
         _savedVerses.value = readerRepository.searchSaved(_savedQuery.value, code)
+    }
+
+    // ---- saved-verse folders ----------------------------------------------
+
+    val folders: StateFlow<List<VerseFolder>> = readerRepository.folders
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun selectFolder(id: Long?) {
+        _selectedFolder.value = id
+    }
+
+    fun createFolder(name: String) = viewModelScope.launch {
+        if (name.isBlank()) return@launch
+        readerRepository.createFolder(name)
+    }
+
+    fun renameFolder(id: Long, name: String) = viewModelScope.launch {
+        if (name.isBlank()) return@launch
+        readerRepository.renameFolder(id, name)
+    }
+
+    fun deleteFolder(id: Long) = viewModelScope.launch {
+        readerRepository.deleteFolder(id)
+        // The filter would otherwise point at a folder that no longer exists.
+        if (_selectedFolder.value == id) _selectedFolder.value = null
+        refreshSaved()
+    }
+
+    fun moveToFolder(verse: SavedVerse, folderId: Long?) = viewModelScope.launch {
+        readerRepository.moveToFolder(verse.verseId, folderId)
+        refreshSaved()
     }
 
     fun deleteSaved(verse: SavedVerse) = viewModelScope.launch {

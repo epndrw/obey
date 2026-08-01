@@ -193,6 +193,8 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int, settingsRequest:
     val sheetVerseSaved by viewModel.sheetVerseSaved.collectAsStateWithLifecycle()
     val shareWordmark by viewModel.shareWordmark.collectAsStateWithLifecycle()
     val savedVerses by viewModel.savedVerses.collectAsStateWithLifecycle()
+    val folders by viewModel.folders.collectAsStateWithLifecycle()
+    val selectedFolder by viewModel.selectedFolder.collectAsStateWithLifecycle()
     val savedQuery by viewModel.savedQuery.collectAsStateWithLifecycle()
     val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
     val notificationTimes by viewModel.notificationTimes.collectAsStateWithLifecycle()
@@ -476,6 +478,13 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int, settingsRequest:
         )
 
         HomeMode.SavedVerses -> SavedVersesScreen(
+            folders = folders,
+            selectedFolder = selectedFolder,
+            onSelectFolder = viewModel::selectFolder,
+            onCreateFolder = viewModel::createFolder,
+            onRenameFolder = viewModel::renameFolder,
+            onDeleteFolder = viewModel::deleteFolder,
+            onMoveToFolder = viewModel::moveToFolder,
             verses = savedVerses,
             query = savedQuery,
             onQueryChange = viewModel::onSavedQueryChange,

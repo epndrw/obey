@@ -120,11 +120,14 @@ class VerseSelector(
     }
 
     /**
-     * (c) Round-robin across the user's tags.
+     * (c) Rotate across the user's tags, weighted by the order they chose them.
      *
-     * The bucket ordinal picks whose turn it is, which is what stops one
-     * struggle dominating. Priority order is the secondary signal: it decides
-     * the fallback order when the tag whose turn it is has nothing eligible.
+     * The first struggle gets the most turns and the last the fewest, because
+     * the order someone taps them in is a statement about what they are
+     * actually carrying. Equal round-robin ignored that entirely.
+     *
+     * The bucket ordinal picks whose turn it is, so selection stays
+     * deterministic inside a rotation window.
      */
     private fun pickStruggle(
         poolVerses: List<CorpusVerse>,
@@ -132,10 +135,15 @@ class VerseSelector(
         bucket: Long,
     ): Pair<List<CorpusVerse>, String>? {
         if (tags.isEmpty()) return null
-        val start = (bucket.mod(tags.size.toLong())).toInt()
 
-        for (offset in tags.indices) {
-            val tag = tags[(start + offset) % tags.size]
+        val order = rotationOrder(tags.size)
+        val startIndex = order[(bucket.mod(order.size.toLong())).toInt()]
+
+        // Whoever's turn it is goes first; the rest are tried in priority order
+        // so a tag with nothing eligible falls back to the next most important.
+        val attempts = listOf(startIndex) + tags.indices.filter { it != startIndex }
+        for (index in attempts) {
+            val tag = tags[index]
             val candidates = poolVerses.filter { tag in it.tags }
             if (candidates.isNotEmpty()) return candidates to tag
         }
@@ -170,6 +178,24 @@ class VerseSelector(
             if (roll < cumulative) return pool
         }
         return VersePool.STRUGGLE
+    }
+
+    /**
+     * The sequence of turns across [tagCount] tags, weighted by priority.
+     *
+     * The first tag gets `tagCount` turns, the second one fewer, down to a
+     * single turn for the last. Turns are spread across the cycle rather than
+     * clumped, so the top priority comes round most often without ever
+     * appearing several buckets in a row.
+     */
+    internal fun rotationOrder(tagCount: Int): List<Int> {
+        if (tagCount <= 0) return emptyList()
+        val slots = mutableListOf<Pair<Double, Int>>()
+        for (index in 0 until tagCount) {
+            val turns = tagCount - index
+            for (turn in 0 until turns) slots += ((turn + 0.5) / turns) to index
+        }
+        return slots.sortedWith(compareBy({ it.first }, { it.second })).map { it.second }
     }
 
     /** Stable ordinal for the current rotation bucket. */

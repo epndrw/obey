@@ -72,7 +72,7 @@ fun OnboardingFlow(
                         // Tap order IS priority order, so append/remove rather
                         // than treating this as an unordered set.
                         if (tag in struggles) struggles.remove(tag)
-                        else if (struggles.size < StruggleTags.REQUIRED_SELECTION) struggles.add(tag)
+                        else if (struggles.size < StruggleTags.MAX_SELECTION) struggles.add(tag)
                     },
                     onNext = { step = 2 },
                 )
@@ -114,7 +114,9 @@ private fun StruggleStep(
     onToggle: (String) -> Unit,
     onNext: () -> Unit,
 ) {
-    val complete = selected.size == StruggleTags.REQUIRED_SELECTION
+    // Two is enough to alternate between; seven is where the last choice would
+    // start coming round too rarely to be worth having picked.
+    val complete = selected.size >= StruggleTags.MIN_SELECTION
 
     Text(
         text = stringResource(R.string.onboarding_struggles_headline),
@@ -122,7 +124,7 @@ private fun StruggleStep(
         color = MaterialTheme.colorScheme.onBackground,
     )
     Text(
-        text = stringResource(R.string.onboarding_struggles_body),
+        text = stringResource(R.string.onboarding_struggles_body_v2),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
         modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
@@ -148,7 +150,11 @@ private fun StruggleStep(
             text = if (complete) {
                 stringResource(R.string.onboarding_continue)
             } else {
-                stringResource(R.string.onboarding_pick_three, selected.size)
+                stringResource(
+                    R.string.onboarding_pick_count,
+                    selected.size,
+                    StruggleTags.MAX_SELECTION,
+                )
             },
             style = AppListItemStyle,
         )

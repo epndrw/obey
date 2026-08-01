@@ -217,7 +217,7 @@ class VerseSelectorTest {
     }
 
     @Test
-    fun `struggle verses round-robin across all three tags`() {
+    fun `struggle verses favour the first tag but starve none`() {
         val settings = VerseSettings(
             weights = PoolWeights(struggle = 1.0, popular = 0.0, core = 0.0),
             rotation = RotationInterval.EVERY_3_HOURS,
@@ -229,9 +229,18 @@ class VerseSelectorTest {
         assertEquals("every chosen tag should be one of the user's three",
             threeStruggles.toSet(), tagCounts.keys)
 
-        // Round-robin means no tag should be starved.
+        // Rotation is weighted by the order the user chose: with three tags the
+        // turns split 3:2:1, so roughly 50/33/17. The last must still be well
+        // clear of starvation.
         val minShare = tagCounts.values.min().toDouble() / draws.size
-        assertTrue("a struggle was starved: $tagCounts", minShare > 0.20)
+        assertTrue("a struggle was starved: $tagCounts", minShare > 0.08)
+
+        val first = tagCounts.getValue(threeStruggles.first())
+        val last = tagCounts.getValue(threeStruggles.last())
+        assertTrue(
+            "the first-chosen struggle should outrank the last: $tagCounts",
+            first > last,
+        )
     }
 
     @Test

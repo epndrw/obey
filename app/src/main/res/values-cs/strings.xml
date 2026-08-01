@@ -292,4 +292,14 @@
     <string name="language_needs_network">Bez připojení. Připoj se a zkus to znovu.</string>
     <string name="language_failed_reason">Nedostupné (%1$s). Klepnutím to zkus znovu.</string>
     <string name="action_change">Změnit</string>
+    <string name="folder_all">Vše</string>
+    <string name="folder_new">Nová složka</string>
+    <string name="folder_name">Název složky</string>
+    <string name="folder_rename">Přejmenovat</string>
+    <string name="folder_delete">Smazat složku</string>
+    <string name="folder_delete_keeps_verses">Verše uvnitř zůstanou — zmizí jen složka.</string>
+    <string name="folder_move_to">Přesunout do %1$s</string>
+    <string name="folder_remove_from">Vyjmout ze složky</string>
+    <string name="onboarding_pick_count">Vybráno %1$d — vyber 2 až %2$d</string>
+    <string name="onboarding_struggles_body_v2">Vyber alespoň dvě. Pořadí, ve kterém je klepneš, je pořadí důležitosti: první se bude objevovat nejčastěji.</string>
 </resources>

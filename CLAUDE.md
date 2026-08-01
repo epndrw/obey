@@ -307,6 +307,27 @@ Two non-obvious things it encodes:
   domain. Take the text from the source that states PD, and record which source
   in LICENSES.md.
 
+- **Rotation is frozen 00:00-06:00** (`VerseSelector.effectiveTime`). Applied to
+  the seed *and* the bucket ordinal — the repository compares ordinals to decide
+  whether to record a showing, so two clocks would log a fresh verse every night
+  without the screen changing. Test fixtures must use daytime hours or they
+  accidentally test the hold.
+- **Struggle rotation is weighted by the order the user chose**, first gets the
+  most turns down to one for the last, spread rather than clumped
+  (`VerseSelector.rotationOrder`). Selection is 2-7 tags, not exactly 3.
+- **Not every canon is 66 books.** The Russian Synodal ships the deuterocanon,
+  numbers books up to 82, and has one entry with a null number. `build()` skips
+  anything outside 1..66 and returns what it wrote, not what it was offered.
+- **Public domain must be checked per source, per translation.** getbible has
+  Reina-Valera 1909, Almeida and Van Dyck only as "permission to CrossWire", and
+  its Ukrainian Kulis is NT-only (27 books). The shipped set uses Sagradas
+  Escrituras 1569, Biblia Portuguesa Mundial and the complete 1871 Kulis/Puliuj
+  from eBible.org instead. `tools/usfx_to_getbible.py` normalises eBible XML
+  into the one shape the builder reads, dropping footnotes and cross-references.
+- **Deleting a saved-verse folder never deletes its verses** — they go back to
+  unfiled. The verses are what the user chose to keep; the folder is only how
+  they filed them.
+
 ## Known gaps in this scaffold
 - No launcher icon has been designed. `ic_launcher_foreground.xml` is a plain
   placeholder ring, not final branding.

@@ -105,7 +105,7 @@ fun VersePrioritiesScreen(
                         onStrugglesChange(
                             when {
                                 position >= 0 -> struggles - tag
-                                struggles.size < StruggleTags.REQUIRED_SELECTION ->
+                                struggles.size < StruggleTags.MAX_SELECTION ->
                                     struggles + tag
                                 // Full: replace the lowest-priority one.
                                 else -> struggles.dropLast(1) + tag

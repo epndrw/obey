@@ -294,4 +294,14 @@
     <string name="language_needs_network">No connection. Connect and try again.</string>
     <string name="language_failed_reason">Unavailable (%1$s). Tap to retry.</string>
     <string name="action_change">Change</string>
+    <string name="folder_all">All</string>
+    <string name="folder_new">New folder</string>
+    <string name="folder_name">Folder name</string>
+    <string name="folder_rename">Rename</string>
+    <string name="folder_delete">Delete folder</string>
+    <string name="folder_delete_keeps_verses">The verses inside are kept — only the folder goes.</string>
+    <string name="folder_move_to">Move to %1$s</string>
+    <string name="folder_remove_from">Take out of folder</string>
+    <string name="onboarding_pick_count">%1$d chosen — pick 2 to %2$d</string>
+    <string name="onboarding_struggles_body_v2">Choose at least two. The order you tap them is the order they matter: the first will come round most often.</string>
 </resources>

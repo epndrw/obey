@@ -1,12 +1,14 @@
 package com.obey.app.data.reader
 
 import com.obey.app.data.theme.SavedVerseEntity
+import com.obey.app.data.theme.VerseFolderEntity
 import com.obey.app.data.theme.ThemeDao
 import com.obey.app.data.verse.BibleBook
 import com.obey.app.data.verse.BibleTextSource
 import com.obey.app.data.verse.ChapterVerse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
@@ -29,7 +31,12 @@ data class SavedVerse(
     val bookNumber: Int,
     val chapter: Int,
     val verseStart: Int,
+    /** Null when the verse sits in no folder. */
+    val folderId: Long? = null,
 )
+
+/** A user-made grouping, with how many verses are filed under it. */
+data class VerseFolder(val id: Long, val name: String, val count: Int)
 
 class ReaderRepository(
     private val dao: ReaderDao,
@@ -116,6 +123,39 @@ class ReaderRepository(
         themeDao.unsaveVerse(verseId)
     }
 
+    // ---- folders -----------------------------------------------------------
+
+    /** Folders with live counts, so the picker can show what is in each. */
+    val folders: Flow<List<VerseFolder>> =
+        combine(themeDao.observeFolders(), themeDao.observeSaved()) { folders, saved ->
+            folders.map { folder ->
+                VerseFolder(
+                    id = folder.id,
+                    name = folder.name,
+                    count = saved.count { it.folderId == folder.id },
+                )
+            }
+        }
+
+    suspend fun createFolder(name: String): Long = withContext(Dispatchers.IO) {
+        themeDao.insertFolder(
+            VerseFolderEntity(name = name.trim(), createdAt = System.currentTimeMillis()),
+        )
+    }
+
+    suspend fun renameFolder(id: Long, name: String) = withContext(Dispatchers.IO) {
+        themeDao.renameFolder(id, name.trim())
+    }
+
+    /** Removes the folder; the verses inside it survive, just unfiled. */
+    suspend fun deleteFolder(id: Long) = withContext(Dispatchers.IO) {
+        themeDao.deleteFolder(id)
+    }
+
+    suspend fun moveToFolder(verseId: String, folderId: Long?) = withContext(Dispatchers.IO) {
+        themeDao.setVerseFolder(verseId, folderId)
+    }
+
     suspend fun setNote(verseId: String, note: String?) = withContext(Dispatchers.IO) {
         themeDao.setNote(verseId, note?.takeIf { it.isNotBlank() })
     }
@@ -163,6 +203,7 @@ class ReaderRepository(
             "$bookName $chapter:$verseStart-$verseEnd"
         }
         return SavedVerse(
+            folderId = folderId,
             verseId = verseId,
             reference = reference,
             text = text,

@@ -19,6 +19,7 @@ import com.obey.app.data.reader.ReaderDao
 import com.obey.app.data.reader.ReadingProgressEntity
 import com.obey.app.data.theme.LegibilityCacheEntity
 import com.obey.app.data.theme.SavedVerseEntity
+import com.obey.app.data.theme.VerseFolderEntity
 import com.obey.app.data.theme.ThemeDao
 import com.obey.app.data.verse.VerseCorpusEntity
 import com.obey.app.data.verse.VerseDao
@@ -32,13 +33,14 @@ import com.obey.app.data.verse.VerseHistoryEntity
         VerseHistoryEntity::class,
         LegibilityCacheEntity::class,
         SavedVerseEntity::class,
+        VerseFolderEntity::class,
         ReadingProgressEntity::class,
         DailyReadingEntity::class,
         AppLimitEntity::class,
         AppUsageDailyEntity::class,
         BypassGrantEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = false,
 )
 abstract class ObeyDatabase : RoomDatabase() {
@@ -59,6 +61,22 @@ abstract class ObeyDatabase : RoomDatabase() {
          * destructive fallback: v1 already holds the user's renames, hides and
          * favourites, and losing those on upgrade would be indefensible.
          */
+        /** Folders for saved verses. Additive: nothing already saved is touched. */
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(connection: SQLiteConnection) {
+                connection.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS verse_folders (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        name TEXT NOT NULL,
+                        createdAt INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                connection.execSQL("ALTER TABLE saved_verses ADD COLUMN folderId INTEGER")
+            }
+        }
+
         private val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(connection: SQLiteConnection) {
                 connection.execSQL(
@@ -204,7 +222,9 @@ abstract class ObeyDatabase : RoomDatabase() {
                 ObeyDatabase::class.java,
                 "obey.db",
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(
+                    MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
+                )
                 .build()
     }
 }

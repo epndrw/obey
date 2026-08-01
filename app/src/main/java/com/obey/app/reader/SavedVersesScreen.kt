@@ -35,6 +35,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import com.obey.app.data.reader.VerseFolder
 import com.obey.app.R
 import com.obey.app.data.reader.SavedVerse
 import java.time.Instant
@@ -53,13 +61,53 @@ import java.util.Locale
 fun SavedVersesScreen(
     verses: List<SavedVerse>,
     query: String,
+    folders: List<VerseFolder>,
+    selectedFolder: Long?,
     onQueryChange: (String) -> Unit,
     onOpen: (SavedVerse) -> Unit,
     onDelete: (SavedVerse) -> Unit,
     onNoteChange: (SavedVerse, String) -> Unit,
+    onSelectFolder: (Long?) -> Unit,
+    onCreateFolder: (String) -> Unit,
+    onRenameFolder: (Long, String) -> Unit,
+    onDeleteFolder: (Long) -> Unit,
+    onMoveToFolder: (SavedVerse, Long?) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Long-press opens this rather than a delete button sitting on every row:
+    // deleting something you chose to keep should take a deliberate second act.
+    var actionTarget by remember { mutableStateOf<SavedVerse?>(null) }
+    var namingFolder by remember { mutableStateOf(false) }
+    var renamingFolder by remember { mutableStateOf<VerseFolder?>(null) }
+
+    actionTarget?.let { target ->
+        SavedVerseActionsSheet(
+            verse = target,
+            folders = folders,
+            onDismiss = { actionTarget = null },
+            onDelete = { actionTarget = null; onDelete(target) },
+            onMove = { folderId -> actionTarget = null; onMoveToFolder(target, folderId) },
+        )
+    }
+
+    if (namingFolder) {
+        FolderNameDialog(
+            initial = "",
+            titleRes = R.string.folder_new,
+            onDismiss = { namingFolder = false },
+            onConfirm = { name -> namingFolder = false; onCreateFolder(name) },
+        )
+    }
+
+    renamingFolder?.let { folder ->
+        FolderNameDialog(
+            initial = folder.name,
+            titleRes = R.string.folder_rename,
+            onDismiss = { renamingFolder = null },
+            onConfirm = { name -> renamingFolder = null; onRenameFolder(folder.id, name) },
+        )
+    }
     // Via LocalConfiguration, not Locale.getDefault(): the static read isn't
     // observable, so month headers would go stale on a language change.
     val locale = LocalConfiguration.current.locales[0]
@@ -99,6 +147,15 @@ fun SavedVersesScreen(
             modifier = Modifier.fillMaxWidth(),
         )
 
+        FolderChips(
+            folders = folders,
+            selected = selectedFolder,
+            onSelect = onSelectFolder,
+            onNew = { namingFolder = true },
+            onRename = { renamingFolder = it },
+            onDelete = onDeleteFolder,
+        )
+
         if (verses.isEmpty()) {
             Text(
                 text = stringResource(R.string.saved_empty),
@@ -130,36 +187,12 @@ fun SavedVersesScreen(
                 }
 
                 items(monthVerses, key = { it.verseId }) { verse ->
-                    val dismissState = rememberSwipeToDismissBoxState()
-
-                    LaunchedEffect(dismissState.currentValue) {
-                        if (dismissState.currentValue != SwipeToDismissBoxValue.Settled) {
-                            onDelete(verse)
-                        }
-                    }
-
-                    SwipeToDismissBox(
-                        state = dismissState,
-                        backgroundContent = {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                                horizontalArrangement = Arrangement.End,
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.saved_delete),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onBackground
-                                        .copy(alpha = 0.5f),
-                                )
-                            }
-                        },
-                    ) {
-                        SavedVerseRow(
-                            verse = verse,
-                            onOpen = { onOpen(verse) },
-                            onNoteChange = { onNoteChange(verse, it) },
-                        )
-                    }
+                    SavedVerseRow(
+                        verse = verse,
+                        onOpen = { onOpen(verse) },
+                        onLongPress = { actionTarget = verse },
+                        onNoteChange = { onNoteChange(verse, it) },
+                    )
                 }
             }
         }
@@ -170,6 +203,7 @@ fun SavedVersesScreen(
 private fun SavedVerseRow(
     verse: SavedVerse,
     onOpen: () -> Unit,
+    onLongPress: () -> Unit,
     onNoteChange: (String) -> Unit,
 ) {
     var editingNote by remember(verse.verseId) { mutableStateOf(false) }
@@ -178,7 +212,7 @@ private fun SavedVerseRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onOpen)
+            .combinedClickable(onClick = onOpen, onLongClick = onLongPress)
             .padding(vertical = 12.dp),
     ) {
         Text(
@@ -221,4 +255,144 @@ private fun SavedVerseRow(
             )
         }
     }
+}
+
+
+/** Filter chips: All, then each folder. Long-press a folder to rename or delete it. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun FolderChips(
+    folders: List<VerseFolder>,
+    selected: Long?,
+    onSelect: (Long?) -> Unit,
+    onNew: () -> Unit,
+    onRename: (VerseFolder) -> Unit,
+    onDelete: (Long) -> Unit,
+) {
+    var menuFor by remember { mutableStateOf<VerseFolder?>(null) }
+
+    menuFor?.let { folder ->
+        AlertDialog(
+            onDismissRequest = { menuFor = null },
+            title = { Text(folder.name) },
+            text = { Text(stringResource(R.string.folder_delete_keeps_verses)) },
+            confirmButton = {
+                TextButton(onClick = { menuFor = null; onDelete(folder.id) }) {
+                    Text(stringResource(R.string.folder_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { val f = folder; menuFor = null; onRename(f) }) {
+                    Text(stringResource(R.string.folder_rename))
+                }
+            },
+        )
+    }
+
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+    ) {
+        item {
+            FilterChip(
+                selected = selected == null,
+                onClick = { onSelect(null) },
+                label = { Text(stringResource(R.string.folder_all)) },
+            )
+        }
+        items(folders, key = { it.id }) { folder ->
+            FilterChip(
+                selected = selected == folder.id,
+                onClick = { onSelect(folder.id) },
+                label = { Text("${folder.name} · ${folder.count}") },
+                modifier = Modifier.combinedClickable(
+                    onClick = { onSelect(folder.id) },
+                    onLongClick = { menuFor = folder },
+                ),
+            )
+        }
+        item {
+            FilterChip(
+                selected = false,
+                onClick = onNew,
+                label = { Text(stringResource(R.string.folder_new)) },
+            )
+        }
+    }
+}
+
+/** Delete, or file into a folder. Reached by long-pressing a saved verse. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SavedVerseActionsSheet(
+    verse: SavedVerse,
+    folders: List<VerseFolder>,
+    onDismiss: () -> Unit,
+    onDelete: () -> Unit,
+    onMove: (Long?) -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
+            Text(
+                text = verse.reference,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+            )
+
+            if (verse.folderId != null) {
+                SheetRowAction(stringResource(R.string.folder_remove_from)) { onMove(null) }
+            }
+            folders.filter { it.id != verse.folderId }.forEach { folder ->
+                SheetRowAction(stringResource(R.string.folder_move_to, folder.name)) {
+                    onMove(folder.id)
+                }
+            }
+
+            SheetRowAction(stringResource(R.string.saved_delete), onDelete)
+        }
+    }
+}
+
+@Composable
+private fun SheetRowAction(label: String, onClick: () -> Unit) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+    )
+}
+
+@Composable
+private fun FolderNameDialog(
+    initial: String,
+    titleRes: Int,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    var name by remember { mutableStateOf(initial) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(titleRes)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                singleLine = true,
+                label = { Text(stringResource(R.string.folder_name)) },
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(name) }, enabled = name.isNotBlank()) {
+                Text(stringResource(R.string.action_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
 }
