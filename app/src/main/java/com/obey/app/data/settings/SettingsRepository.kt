@@ -120,6 +120,25 @@ class SettingsRepository(context: Context) {
     suspend fun setShareWordmark(enabled: Boolean) =
         store.edit { it[KEY_SHARE_WORDMARK] = enabled }.let {}
 
+    // ---- home widgets ------------------------------------------------------
+
+    val showWeather: Flow<Boolean> = store.data.map { it[KEY_SHOW_WEATHER] ?: false }
+    val showCalendar: Flow<Boolean> = store.data.map { it[KEY_SHOW_CALENDAR] ?: false }
+    val showBattery: Flow<Boolean> = store.data.map { it[KEY_SHOW_BATTERY] ?: true }
+    val use24HourClock: Flow<Boolean> = store.data.map { it[KEY_CLOCK_24H] ?: true }
+
+    suspend fun setShowWeather(enabled: Boolean) =
+        store.edit { it[KEY_SHOW_WEATHER] = enabled }.let {}
+
+    suspend fun setShowCalendar(enabled: Boolean) =
+        store.edit { it[KEY_SHOW_CALENDAR] = enabled }.let {}
+
+    suspend fun setShowBattery(enabled: Boolean) =
+        store.edit { it[KEY_SHOW_BATTERY] = enabled }.let {}
+
+    suspend fun setUse24HourClock(enabled: Boolean) =
+        store.edit { it[KEY_CLOCK_24H] = enabled }.let {}
+
     // ---- focus -------------------------------------------------------------
 
     /** One flow so the overlay can never read a half-updated combination. */
@@ -268,6 +287,10 @@ class SettingsRepository(context: Context) {
         private val KEY_SHARE_WORDMARK = booleanPreferencesKey("share_wordmark")
         private val KEY_NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         private val KEY_NOTIFICATION_TIMES = stringPreferencesKey("notification_times")
+        private val KEY_SHOW_WEATHER = booleanPreferencesKey("show_weather")
+        private val KEY_SHOW_CALENDAR = booleanPreferencesKey("show_calendar")
+        private val KEY_SHOW_BATTERY = booleanPreferencesKey("show_battery")
+        private val KEY_CLOCK_24H = booleanPreferencesKey("clock_24h")
         private val KEY_FOCUS_READ_MINUTES = intPreferencesKey("focus_read_minutes")
         private val KEY_FOCUS_WAIT_SECONDS = intPreferencesKey("focus_wait_seconds")
         private val KEY_FOCUS_ALLOW_READ = booleanPreferencesKey("focus_allow_read")

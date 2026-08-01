@@ -153,13 +153,42 @@ class AppRepository(
         }
     }
 
-    /** @return false if the favourites list is already full. */
-    suspend fun setFavourite(componentKey: String, favourite: Boolean): Boolean {
-        if (favourite && dao.favouriteCount() >= MAX_FAVOURITES) return false
-        val nextOrder = dao.favourites().maxOfOrNull { it.favouriteOrder }?.plus(1) ?: 0
+    /**
+     * Put an app in a specific home slot.
+     *
+     * The slot index IS favouriteOrder, so a gap stays a gap and filling slot 4
+     * never shifts slots 0-3. Anything already in that slot is evicted first,
+     * because two apps cannot share a position.
+     */
+    suspend fun assignSlot(componentKey: String, slotIndex: Int) = withContext(Dispatchers.IO) {
+        dao.favourites()
+            .filter { it.isFavourite && it.favouriteOrder == slotIndex }
+            .forEach { occupant ->
+                dao.updatePrefs(occupant.componentKey) { it.copy(isFavourite = false) }
+            }
         dao.updatePrefs(componentKey) {
-            it.copy(isFavourite = favourite, favouriteOrder = if (favourite) nextOrder else 0)
+            it.copy(isFavourite = true, favouriteOrder = slotIndex, isHidden = false)
         }
+    }
+
+    /**
+     * Add to or remove from the home screen.
+     *
+     * Fills the lowest free slot rather than appending, so an app promoted after
+     * one was removed lands in the visible gap instead of being handed an order
+     * past the last row and silently disappearing.
+     *
+     * @return false if all six slots are taken.
+     */
+    suspend fun setFavourite(componentKey: String, favourite: Boolean): Boolean {
+        if (!favourite) {
+            dao.updatePrefs(componentKey) { it.copy(isFavourite = false, favouriteOrder = 0) }
+            return true
+        }
+
+        val taken = dao.favourites().filter { it.isFavourite }.map { it.favouriteOrder }.toSet()
+        val free = (0 until MAX_FAVOURITES).firstOrNull { it !in taken } ?: return false
+        dao.updatePrefs(componentKey) { it.copy(isFavourite = true, favouriteOrder = free) }
         return true
     }
 
@@ -178,8 +207,10 @@ class AppRepository(
     private fun userHandleFor(serial: Long): UserHandle? =
         userManager.getUserForSerialNumber(serial)
 
-    private companion object {
+    internal companion object {
         const val DEFAULT_FAVOURITE_COUNT = 4
-        const val MAX_FAVOURITES = 8
+
+        /** Must match the home screen's APP_SLOT_COUNT: a seventh has nowhere to go. */
+        const val MAX_FAVOURITES = 6
     }
 }

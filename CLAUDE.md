@@ -240,6 +240,29 @@ Two non-obvious things it encodes:
 - A foreground service is used rather than WorkManager because WorkManager's
   minimum periodic interval is 15 minutes, far too coarse for this.
 
+- **Slot position is `favouriteOrder`, not list index.** The home screen renders
+  exactly `APP_SLOT_COUNT` rows and reads each app's row from its stored order,
+  so a gap in the middle stays a gap. `AppRepository.MAX_FAVOURITES` must equal
+  `APP_SLOT_COUNT` — a seventh favourite would exist in the database with
+  nowhere on screen to appear. `HomeSlotsTest` pins both.
+- **Long-press means "settings" on every part of the home surface**, including
+  the gaps between rows and the "app" placeholders. It lives on the outer Column
+  with `indication = null`; a ripple across the whole screen on every stray tap
+  is louder than anything else on that surface.
+- **A drawer launch is told from a HOME press by the intent category.** HOME
+  arrives on the activity-alias with `CATEGORY_HOME`; tapping "Obey" in a list of
+  apps arrives on `HomeActivity` with `CATEGORY_LAUNCHER`. That is what makes
+  the icon open settings instead of doing nothing.
+- **No weather.** `NullWeatherProvider` always returns null and there is no
+  network permission, so the sheet has no weather toggle. Adding one means
+  INTERNET + coarse location + a fetch/cache policy — ask before doing it rather
+  than shipping a switch that changes nothing.
+- **Calendar is a plain ContentResolver read**, `CalendarContract.Instances`
+  (not `Events`, which would return a repeating event's original start date),
+  runtime-requested at the moment the toggle is switched on. All-day instances
+  are stored at UTC midnight — read them in `ZoneId.of("UTC")` or the day
+  shifts.
+
 ## Known gaps in this scaffold
 - No launcher icon has been designed. `ic_launcher_foreground.xml` is a plain
   placeholder ring, not final branding.

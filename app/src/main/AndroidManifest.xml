@@ -43,6 +43,13 @@
         </intent>
     </queries>
 
+    <!--
+      Read-only access to the calendar the user already syncs, so the home
+      screen can show the next event. Runtime-requested from the settings
+      sheet, never at first launch, and the launcher works fully without it.
+    -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
     <application
         android:name=".ObeyApplication"
         android:allowBackup="true"

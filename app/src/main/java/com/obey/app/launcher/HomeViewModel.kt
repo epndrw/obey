@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -60,6 +61,11 @@ sealed interface HomeMode {
     data object OffRamp : HomeMode
     data object Data : HomeMode
     data object About : HomeMode
+    /** Picking an app for a specific home slot. */
+    data class SlotPicker(val slotIndex: Int) : HomeMode
+    data object Blocking : HomeMode
+    data object Clock : HomeMode
+    data object Community : HomeMode
 }
 
 class HomeViewModel(
@@ -263,6 +269,85 @@ class HomeViewModel(
 
     fun openAbout() {
         _mode.value = HomeMode.About
+    }
+
+    fun openBlocking() {
+        _mode.value = HomeMode.Blocking
+        refreshLimits()
+    }
+
+    // ---- home slots --------------------------------------------------------
+
+    /**
+     * Exactly six positions, in order. A gap stays a gap: the slot index is the
+     * stored favouriteOrder, so filling slot 4 never shifts slots 0-3.
+     */
+    val slots: StateFlow<List<AppItem?>> = favourites
+        .map(::slotsFrom)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, List(APP_SLOT_COUNT) { null })
+
+    fun openClock() { _mode.value = HomeMode.Clock }
+
+    fun openCommunity() { _mode.value = HomeMode.Community }
+
+    fun openSlotPicker(slotIndex: Int) {
+        _query.value = ""
+        _mode.value = HomeMode.SlotPicker(slotIndex)
+    }
+
+    /** Assign the chosen app to the slot the picker was opened for. */
+    fun assignToSlot(slotIndex: Int, app: AppItem) = viewModelScope.launch {
+        appRepository.assignSlot(app.componentKey, slotIndex)
+        returnToIdle()
+    }
+
+    // ---- home widget toggles ----------------------------------------------
+
+    val showCalendar: StateFlow<Boolean> = settingsRepository.showCalendar
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val showBattery: StateFlow<Boolean> = settingsRepository.showBattery
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    val use24HourClock: StateFlow<Boolean> = settingsRepository.use24HourClock
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setShowCalendar(enabled: Boolean) = viewModelScope.launch {
+        settingsRepository.setShowCalendar(enabled)
+    }
+
+    fun setShowBattery(enabled: Boolean) = viewModelScope.launch {
+        settingsRepository.setShowBattery(enabled)
+    }
+
+    fun setUse24HourClock(enabled: Boolean) = viewModelScope.launch {
+        settingsRepository.setUse24HourClock(enabled)
+    }
+
+    // ---- verse save / share -----------------------------------------------
+
+    fun showVerseSheet(verse: DisplayVerse) = viewModelScope.launch {
+        _sheetVerseSaved.value = verseRepository.isSaved(verse.verseId)
+        _sheetVerse.value = verse
+    }
+
+    /** Long-press save: persists with the reference, so Saved can resolve it. */
+    fun toggleSaveCurrentVerse() = viewModelScope.launch {
+        val verse = _sheetVerse.value ?: return@launch
+        val reference = verseRepository.referenceOf(verse.verseId)
+        if (_sheetVerseSaved.value) {
+            readerRepository.unsave(verse.verseId)
+        } else if (reference != null) {
+            readerRepository.save(
+                verseId = verse.verseId,
+                bookNumber = reference.bookNumber,
+                chapter = reference.chapter,
+                verseStart = reference.verse,
+                verseEnd = reference.verse,
+            )
+        }
+        _sheetVerseSaved.value = !_sheetVerseSaved.value
+        _sheetVerse.value = null
     }
 
     /** Saved verses as JSON, for the user to keep somewhere we do not control. */

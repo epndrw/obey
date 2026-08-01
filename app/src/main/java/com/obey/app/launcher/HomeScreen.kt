@@ -2,249 +2,304 @@ package com.obey.app.launcher
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.obey.app.R
 import com.obey.app.data.apps.AppItem
+import com.obey.app.data.calendar.AgendaEvent
 import com.obey.app.data.verse.DisplayVerse
-import com.obey.app.data.weather.Temperature
+import com.obey.app.theme.AppListItemStyle
+import com.obey.app.theme.ClockStyle
+import com.obey.app.theme.StatusLineStyle
+import com.obey.app.theme.VerseReferenceStyle
+import com.obey.app.theme.VerseTextStyle
 import com.obey.app.theme.legibility.LegibilityPlan
 import com.obey.app.theme.legibility.TextTone
-import com.obey.app.verse.VerseBlock
-import com.obey.app.theme.AppListItemStyle
-import com.obey.app.theme.OverlayLineStyle
-import com.obey.app.theme.WordmarkStyle
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
 
-private val HORIZONTAL_MARGIN = 24.dp
+private val EDGE_MARGIN = 26.dp
 
-/** ~48dp rhythm between app entries, which is also a proper touch target. */
-private val APP_ROW_HEIGHT = 48.dp
-
-/** See DayWordmark: keeps the overlaid status line legible. */
-private const val WORDMARK_ALPHA = 0.45f
+/** Six fixed positions, so the layout never reflows as apps are added. */
+const val APP_SLOT_COUNT = 6
 
 /**
- * The idle home surface: three equal thirds.
+ * Lay favourites out by their stored position.
  *
- *  1. wordmark with the status line struck across it
- *  2. the favourites list
- *  3. deliberately empty — reserved for the verse
+ * Position is read from favouriteOrder rather than from list order, so a gap in
+ * the middle stays a gap: an app in slot 5 must not slide up to slot 1 just
+ * because slot 1 is empty. Out-of-range or duplicate orders are dropped rather
+ * than shuffled somewhere arbitrary.
  */
-@Composable
+fun slotsFrom(favourites: List<AppItem>): List<AppItem?> {
+    val byOrder = favourites
+        .filter { it.favouriteOrder in 0 until APP_SLOT_COUNT }
+        .associateBy { it.favouriteOrder }
+    return List(APP_SLOT_COUNT) { byOrder[it] }
+}
+
+/**
+ * The home surface.
+ *
+ * Reading order top to bottom: clock, the small day/date/battery line, the
+ * verse, then the app slots. That ordering is the design — the verse sits above
+ * the apps so it is read before anything is opened, rather than being a footer
+ * the eye skips.
+ */
 @OptIn(ExperimentalFoundationApi::class)
+@Composable
 fun IdleHome(
     now: LocalDateTime,
-    temperature: Temperature?,
-    favourites: List<AppItem>,
+    batteryPercent: Int?,
+    use24Hour: Boolean,
+    nextEvent: AgendaEvent?,
+    slots: List<AppItem?>,
     verse: DisplayVerse?,
     legibility: LegibilityPlan,
     onAppClick: (AppItem) -> Unit,
     onAppLongClick: (AppItem) -> Unit,
+    onEmptySlotClick: (Int) -> Unit,
     onVerseClick: () -> Unit,
     onVerseLongClick: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // The SAME tone decision the verse uses, applied to the whole surface.
-    // Previously only the verse respected it, so app names stayed near-black
-    // over a dark photo and became unreadable -- which is exactly what happened
-    // on device. One background, one tone, everything on top agrees.
-    val uiTint = if (legibility.tone == TextTone.DARK) {
-        Color(0xFF0A0A0A)
-    } else {
-        Color.White
-    }
-    // A matching shadow so text survives a busy image even where the scrim
-    // does not reach, i.e. the app list and the status line.
-    val uiShadow = Shadow(
+    // One tone for the whole surface, taken from the background. Without this
+    // the app names stay near-black over a dark photo and disappear.
+    val tint = if (legibility.tone == TextTone.DARK) Color(0xFF0A0A0A) else Color.White
+    val shadow = Shadow(
         color = (if (legibility.tone == TextTone.DARK) Color.White else Color.Black)
-            .copy(alpha = 0.6f),
+            .copy(alpha = 0.55f),
         offset = Offset(0f, 2f),
         blurRadius = 12f,
     )
 
-    Column(modifier = modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .statusBarsPadding()
-                // Long-pressing the wordmark is the way into settings. Chosen
-                // because it collides with none of the five home gestures.
-                .combinedClickable(
-                    onClick = {},
-                    onLongClick = onOpenSettings,
-                )
-                .padding(horizontal = HORIZONTAL_MARGIN),
-            contentAlignment = Alignment.Center,
-        ) {
-            DayWordmark(now = now, tint = uiTint)
-            StatusLine(now = now, temperature = temperature, tint = uiTint)
-        }
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            // Long-pressing anywhere empty opens settings. Placed on the column
+            // itself so the gaps between slots count as "empty", which is what
+            // makes the gesture discoverable rather than a hidden hotspot.
+            .combinedClickable(
+                // No ripple: a full-screen flash on every stray tap would be
+                // louder than anything else on this surface.
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {},
+                onLongClick = onOpenSettings,
+            )
+            .padding(horizontal = EDGE_MARGIN),
+    ) {
+        Spacer(Modifier.height(48.dp))
 
-        FavouritesColumn(
-            favourites = favourites,
-            tint = uiTint,
-            shadow = uiShadow,
-            onAppClick = onAppClick,
-            onAppLongClick = onAppLongClick,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = HORIZONTAL_MARGIN),
+        ClockBlock(
+            now = now,
+            batteryPercent = batteryPercent,
+            use24Hour = use24Hour,
+            nextEvent = nextEvent,
+            tint = tint,
+            shadow = shadow,
         )
 
-        // The bottom third. VerseBlock owns its own margins and scrim, so no
-        // padding here -- the scrim must reach the screen edges.
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            VerseBlock(
-                verse = verse,
-                plan = legibility,
-                onClick = onVerseClick,
-                onLongClick = onVerseLongClick,
-            )
-        }
+        Spacer(Modifier.height(44.dp))
+
+        VerseBlock(
+            verse = verse,
+            tint = tint,
+            shadow = shadow,
+            onClick = onVerseClick,
+            onLongClick = onVerseLongClick,
+        )
+
+        Spacer(Modifier.height(52.dp))
+
+        AppSlots(
+            slots = slots,
+            tint = tint,
+            shadow = shadow,
+            onAppClick = onAppClick,
+            onAppLongClick = onAppLongClick,
+            onEmptySlotClick = onEmptySlotClick,
+            onOpenSettings = onOpenSettings,
+        )
     }
 }
 
 /**
  * The active locale, read observably.
  *
- * Locale.getDefault() is a plain static read: Compose can't see it change, so a
- * language switch would leave a stale day name on screen. LocalConfiguration is
- * observable state, so reading through it recomposes correctly.
+ * Locale.getDefault() is a plain static read that Compose cannot see change, so
+ * a language switch would leave a stale day name on screen.
  */
 @Composable
 private fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
 
-/** The oversized, ultra-thin day-of-week mark, e.g. "MON". */
 @Composable
-private fun DayWordmark(now: LocalDateTime, tint: Color, modifier: Modifier = Modifier) {
-    val locale = currentLocale()
-    val day = now.dayOfWeek
-        .getDisplayName(JavaTextStyle.SHORT, locale)
-        .uppercase(locale)
-
-    Text(
-        text = day,
-        style = WordmarkStyle,
-        // Recessive on purpose. The status line is drawn ACROSS the wordmark's
-        // middle, and at full strength the two collide: a two-letter
-        // abbreviation (Czech "PÁ", German "MI") is narrow, so the centred date
-        // lands directly on a letterform and neither reads. Dropping the
-        // wordmark to a watermark keeps it the centrepiece by sheer scale while
-        // letting 13sp text sit cleanly on top, in every locale.
-        color = tint.copy(alpha = WORDMARK_ALPHA),
-        maxLines = 1,
-        modifier = modifier,
-    )
-}
-
-/**
- * "13:50 ............ 31 JUL 4°C"
- *
- * Time hard left, date hard right, so nothing sits under the middle of the
- * wordmark. The date used to be centred and landed squarely on the letterforms
- * of a two-character day abbreviation ("SO", "PÁ"), which made both unreadable.
- */
-@Composable
-private fun StatusLine(
+private fun ClockBlock(
     now: LocalDateTime,
-    temperature: Temperature?,
+    batteryPercent: Int?,
+    use24Hour: Boolean,
+    nextEvent: AgendaEvent?,
     tint: Color,
-    modifier: Modifier = Modifier,
+    shadow: Shadow,
 ) {
     val locale = currentLocale()
-    val time = now.format(DateTimeFormatter.ofPattern("HH:mm", locale))
-    val date = now.format(DateTimeFormatter.ofPattern("d MMM", locale)).uppercase(locale)
-    val onBackground = tint
+    val pattern = if (use24Hour) "HH:mm" else "h:mm"
+    val time = now.format(DateTimeFormatter.ofPattern(pattern, locale))
+    val day = now.dayOfWeek.getDisplayName(JavaTextStyle.SHORT, locale).lowercase(locale)
+    val date = now.format(DateTimeFormatter.ofPattern("d MMM", locale)).lowercase(locale)
 
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    // Built from parts, so switching the battery off removes the item instead
+    // of leaving a dangling separator.
+    val status = listOfNotNull(day, date, batteryPercent?.let { "$it%" }).joinToString(", ")
+
+    Column {
         Text(
             text = time,
-            style = OverlayLineStyle,
-            color = onBackground,
-            maxLines = 1,
+            style = ClockStyle.copy(shadow = shadow),
+            color = tint,
         )
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = status,
+            style = StatusLineStyle.copy(shadow = shadow),
+            color = tint.copy(alpha = 0.75f),
+            modifier = Modifier.padding(top = 2.dp),
+        )
+        if (nextEvent != null) {
+            val whenLabel = if (nextEvent.allDay) {
+                stringResource(R.string.agenda_all_day)
+            } else {
+                nextEvent.start.format(DateTimeFormatter.ofPattern(pattern, locale))
+            }
             Text(
-                text = date,
-                style = OverlayLineStyle,
-                color = onBackground,
+                text = "$whenLabel  ${nextEvent.title}",
+                style = StatusLineStyle.copy(shadow = shadow),
+                color = tint.copy(alpha = 0.75f),
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 4.dp),
             )
-            // Hidden entirely while null: no placeholder dashes.
-            if (temperature != null) {
-                Text(
-                    text = temperature.format(),
-                    style = OverlayLineStyle,
-                    color = onBackground,
-                    maxLines = 1,
-                    modifier = Modifier.padding(start = 10.dp),
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun VerseBlock(
+    verse: DisplayVerse?,
+    tint: Color,
+    shadow: Shadow,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    if (verse == null) return
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+    ) {
+        Text(
+            text = verse.text,
+            style = VerseTextStyle.copy(shadow = shadow),
+            color = tint,
+            maxLines = 4,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = verse.reference,
+            style = VerseReferenceStyle.copy(shadow = shadow),
+            color = tint.copy(alpha = 0.6f),
+            modifier = Modifier.padding(top = 10.dp),
+        )
+    }
+}
+
+@Composable
+private fun AppSlots(
+    slots: List<AppItem?>,
+    tint: Color,
+    shadow: Shadow,
+    onAppClick: (AppItem) -> Unit,
+    onAppLongClick: (AppItem) -> Unit,
+    onEmptySlotClick: (Int) -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Always exactly six rows. An empty one is still a row, so filling a
+        // slot never shifts the ones below it.
+        repeat(APP_SLOT_COUNT) { index ->
+            val app = slots.getOrNull(index)
+            if (app == null) {
+                EmptySlot(
+                    tint = tint,
+                    shadow = shadow,
+                    onClick = { onEmptySlotClick(index) },
+                    // Long-press keeps meaning "settings" everywhere on this
+                    // screen, including on a placeholder.
+                    onLongClick = onOpenSettings,
+                )
+            } else {
+                AppRow(
+                    app = app,
+                    tint = tint,
+                    shadow = shadow,
+                    onClick = { onAppClick(app) },
+                    onLongClick = { onAppLongClick(app) },
                 )
             }
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FavouritesColumn(
-    favourites: List<AppItem>,
+private fun EmptySlot(
     tint: Color,
     shadow: Shadow,
-    onAppClick: (AppItem) -> Unit,
-    onAppLongClick: (AppItem) -> Unit,
-    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.Center) {
-        if (favourites.isEmpty()) {
-            Text(
-                text = stringResource(R.string.home_no_favourites),
-                style = AppListItemStyle,
-                color = tint.copy(alpha = 0.55f),
-            )
-            return@Column
-        }
-
-        favourites.forEach { app ->
-            AppRow(
-                app = app,
-                tint = tint,
-                shadow = shadow,
-                onClick = { onAppClick(app) },
-                onLongClick = { onAppLongClick(app) },
-            )
-        }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            text = stringResource(R.string.slot_empty),
+            style = AppListItemStyle.copy(shadow = shadow),
+            // Dimmed so six placeholders read as an invitation, not as clutter.
+            color = tint.copy(alpha = 0.30f),
+        )
     }
 }
 
@@ -262,7 +317,7 @@ fun AppRow(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(APP_ROW_HEIGHT)
+            .height(52.dp)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -279,4 +334,3 @@ fun AppRow(
         )
     }
 }
-

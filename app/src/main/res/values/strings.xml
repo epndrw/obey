@@ -225,4 +225,56 @@
     <string name="settings_grant">Grant permission</string>
     <string name="settings_close">Close</string>
     <string name="device_admin_explanation">Lets Obey lock the screen when you double-tap the home screen. Obey uses no other admin powers.</string>
+
+    <!-- Home slots -->
+    <string name="slot_empty">app</string>
+    <string name="slot_pick_title">Choose an app</string>
+
+    <!-- Home settings sheet -->
+    <string name="sheet_bible">Bible</string>
+    <string name="sheet_saved">Saved quotes</string>
+    <string name="sheet_saved_caption">Verses you kept</string>
+    <string name="sheet_background">Background</string>
+    <string name="sheet_background_caption">Colour or photo</string>
+    <string name="sheet_quote_theme">Quote theme</string>
+    <string name="sheet_quote_theme_caption">Which verses you get</string>
+    <string name="sheet_blocking">App limits</string>
+    <string name="sheet_blocking_caption">Block an app after a set time</string>
+    <string name="sheet_clock">Clock</string>
+    <string name="agenda_all_day">all day</string>
+    <string name="calendar_permission_denied">Calendar access was not granted</string>
+    <string name="sheet_calendar">Calendar</string>
+    <string name="sheet_calendar_caption">Show upcoming events, show date</string>
+    <string name="sheet_battery">Show battery percentage</string>
+    <string name="sheet_settings">Settings</string>
+    <string name="sheet_community">Community</string>
+    <string name="sheet_switch_launcher">Change default home app</string>
+
+    <!-- Blocking -->
+    <string name="blocking_title">App limits</string>
+    <string name="blocking_body">Type an app, then set how long you get with it each day. When the time is gone, a verse appears over it.</string>
+    <string name="blocking_type_app">Type an app name</string>
+    <string name="blocking_deadline">Time allowed each day</string>
+    <string name="blocking_used">%1$s of %2$s today</string>
+
+    <!-- Clock -->
+    <string name="clock_title">Clock</string>
+    <string name="clock_24h">24-hour time</string>
+    <string name="clock_seconds">Show seconds</string>
+
+    <!-- Community -->
+    <string name="community_title">Community</string>
+    <string name="community_body">Obey is early. If something feels wrong, or a verse landed at the right moment, that is worth hearing.</string>
+
+    <!-- Weather / calendar not yet wired -->
+    <string name="feature_coming">Not built yet — the toggle is saved and will take effect when it lands.</string>
+
+    <string name="clock_24_hour">24-hour clock</string>
+    <string name="community_intro">Obey has no accounts and no server. What it does have is you, and whoever you pass it to.</string>
+    <string name="community_invite">Invite someone</string>
+    <string name="community_share_text">Obey — a quiet home screen that gives you Scripture instead of noise.</string>
+    <string name="community_feedback">Send feedback</string>
+    <string name="community_feedback_subject">Obey feedback</string>
+    <string name="community_suggest_verse">Suggest a verse</string>
+    <string name="community_verse_subject">Obey — verse suggestion</string>
 </resources>

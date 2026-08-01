@@ -10,69 +10,81 @@ import androidx.compose.ui.unit.sp
 import com.obey.app.R
 
 /**
- * Inter, bundled as a variable font (SIL Open Font License).
+ * Montserrat, bundled as a variable font (SIL Open Font License).
  *
- * One 856KB file covers every weight, which is why the variable version is used
- * rather than shipping four static cuts. Variable-font axes need API 26, which
- * is our minSdk exactly.
+ * One 727KB file covers every weight the app uses, which is why the variable
+ * cut is preferred over shipping four statics. Variable-font axes need API 26,
+ * which is our minSdk exactly.
  */
 @OptIn(ExperimentalTextApi::class)
-private fun inter(weight: Int) = Font(
-    resId = R.font.inter,
+private fun montserrat(weight: Int) = Font(
+    resId = R.font.montserrat,
     weight = FontWeight(weight),
     variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
 )
 
-val Inter = FontFamily(
-    inter(200),
-    inter(400),
-    inter(500),
-    inter(600),
-    inter(700),
+val Montserrat = FontFamily(
+    montserrat(300),
+    montserrat(400),
+    montserrat(500),
+    montserrat(600),
+    montserrat(700),
+)
+
+/** The large clock at the top of the home screen. */
+val ClockStyle = TextStyle(
+    fontFamily = Montserrat,
+    fontSize = 56.sp,
+    fontWeight = FontWeight.Light,
+    letterSpacing = (-1).sp,
+)
+
+/** The small "day, date, battery" line directly under the clock. */
+val StatusLineStyle = TextStyle(
+    fontFamily = Montserrat,
+    fontSize = 13.sp,
+    fontWeight = FontWeight.Medium,
+)
+
+/** Plain-text app entries, no icons. Shared by the home slots and search. */
+val AppListItemStyle = TextStyle(
+    fontFamily = Montserrat,
+    fontSize = 22.sp,
+    fontWeight = FontWeight.Medium,
+)
+
+/** The verse itself. */
+val VerseTextStyle = TextStyle(
+    fontFamily = Montserrat,
+    fontSize = 19.sp,
+    fontWeight = FontWeight.Medium,
+    lineHeight = 19.sp * 1.45f,
+)
+
+/** The verse reference, quieter and smaller. */
+val VerseReferenceStyle = TextStyle(
+    fontFamily = Montserrat,
+    fontSize = 13.sp,
+    fontWeight = FontWeight.Normal,
+)
+
+/** Section headings and rows inside the settings sheet. */
+val SheetRowStyle = TextStyle(
+    fontFamily = Montserrat,
+    fontSize = 18.sp,
+    fontWeight = FontWeight.Medium,
+)
+
+val SheetCaptionStyle = TextStyle(
+    fontFamily = Montserrat,
+    fontSize = 13.sp,
+    fontWeight = FontWeight.Normal,
 )
 
 /**
- * The oversized day-of-week wordmark.
- *
- * Deliberately still light while everything else went bold: it is a watermark
- * sitting behind the status line, and at 112sp a bold weight would swamp the
- * screen and fight the very text drawn across it. The brief calls for an
- * ultra-thin geometric mark, and this is the one place thin earns its keep.
+ * Kept so older screens still compile while the redesign lands. The oversized
+ * day-of-week wordmark is gone from the home screen: the reference design puts
+ * a large clock there instead, and the two cannot share that space.
  */
-val WordmarkStyle = TextStyle(
-    fontFamily = Inter,
-    fontSize = 112.sp,
-    fontWeight = FontWeight(200),
-    letterSpacing = 4.sp,
-)
-
-/** The time / date line. Bold enough to hold up over a photograph. */
-val OverlayLineStyle = TextStyle(
-    fontFamily = Inter,
-    fontSize = 13.sp,
-    fontWeight = FontWeight.Bold,
-    letterSpacing = 3.sp,
-)
-
-/** Plain-text app list entries, no icons. Shared by the home list and search. */
-val AppListItemStyle = TextStyle(
-    fontFamily = Inter,
-    fontSize = 20.sp,
-    fontWeight = FontWeight.Bold,
-)
-
-/** The verse. Semi-bold: heavy enough to read over an image, not shouty. */
-val VerseTextStyle = TextStyle(
-    fontFamily = Inter,
-    fontSize = 17.sp,
-    fontWeight = FontWeight.SemiBold,
-    lineHeight = 17.sp * 1.6f,
-)
-
-/** The verse reference: small, wide, and bold. */
-val VerseReferenceStyle = TextStyle(
-    fontFamily = Inter,
-    fontSize = 12.sp,
-    fontWeight = FontWeight.Bold,
-    letterSpacing = 2.sp,
-)
+val WordmarkStyle = ClockStyle
+val OverlayLineStyle = StatusLineStyle

@@ -24,9 +24,16 @@ private val DarkColors = darkColorScheme(
     onPrimary = ObeyNearBlack,
 )
 
+/**
+ * Black by default.
+ *
+ * The reference design is a black screen with white text, so the app no longer
+ * follows the system light/dark setting out of the box -- [darkTheme] is an
+ * explicit preference the user changes in settings, defaulting to dark.
+ */
 @Composable
 fun ObeyTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
