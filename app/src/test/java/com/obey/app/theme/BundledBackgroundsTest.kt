@@ -32,7 +32,7 @@ class BundledBackgroundsTest {
     private val families = listOf("nature_photo", "nature_illustrated")
 
     private fun imagesIn(family: String): List<File> =
-        File(backgroundsDir, family).listFiles { f: File -> f.name.endsWith("_1440.jpg") }
+        File(backgroundsDir, family).listFiles { f: File -> f.name.endsWith("_1080.jpg") }
             ?.sortedBy { it.name }
             .orEmpty()
 
@@ -74,13 +74,16 @@ class BundledBackgroundsTest {
     }
 
     @Test
-    fun `every bundled image is bundled at both widths`() {
+    fun `every bundled image is cropped to the phone aspect`() {
         for (family in families) {
-            val dir = File(backgroundsDir, family)
-            val at1080 = dir.listFiles { f: File -> f.name.endsWith("_1080.jpg") }?.size ?: 0
-            val at1440 = dir.listFiles { f: File -> f.name.endsWith("_1440.jpg") }?.size ?: 0
-            assertEquals("$family width variants differ", at1080, at1440)
-            assertTrue("$family has only $at1440 images, expected 8+", at1440 >= 8)
+            val images = imagesIn(family)
+            assertTrue("$family has only ${images.size} images, expected 5+", images.size >= 5)
+
+            for (image in images) {
+                val decoded = ImageIO.read(image) ?: error("cannot decode ${image.name}")
+                assertEquals("${image.name} width", 1080, decoded.width)
+                assertEquals("${image.name} height", 2400, decoded.height)
+            }
         }
     }
 
@@ -141,7 +144,7 @@ class BundledBackgroundsTest {
         val text = licences.readText()
 
         val undocumented = families.flatMap { family ->
-            imagesIn(family).map { it.name.removeSuffix("_1440.jpg") }
+            imagesIn(family).map { it.name.removeSuffix("_1080.jpg") }
         }.filterNot { slug -> text.contains(slug) }
 
         assertTrue("not listed in LICENSES.md: $undocumented", undocumented.isEmpty())

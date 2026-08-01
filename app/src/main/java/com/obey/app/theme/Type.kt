@@ -18,8 +18,8 @@ val OverlayLineStyle = TextStyle(
     letterSpacing = 3.sp,
 )
 
-/** Plain-text app list entries, no icons. */
+/** Plain-text app list entries, no icons. Shared by the home list and search. */
 val AppListItemStyle = TextStyle(
-    fontSize = 18.sp,
+    fontSize = 20.sp,
     fontWeight = FontWeight.Normal,
 )

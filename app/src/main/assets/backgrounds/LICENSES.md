@@ -14,16 +14,11 @@ Each image ships at two widths: `<slug>_1080.jpg` and `<slug>_1440.jpg`.
 
 | File | Author | Licence | Source |
 | --- | --- | --- | --- |
-| `alone_in_the_unspoilt_wilderness_unsplash` | David Marcu davidmarcu | CC0 | https://commons.wikimedia.org/wiki/File:Alone_in_the_unspoilt_wilderness_(Unsplash).jpg |
-| `autumn_landscape_sugar_loaf_mountain_orange_coun` | Jasper Francis Cropsey | CC0 | https://commons.wikimedia.org/wiki/File:Autumn_Landscape,_Sugar_Loaf_Mountain,_Orange_County,_New_York_MET_ap61.262.jpg |
-| `francesco_zuccarelli_mountain_landscape_with_was` | Francesco Zuccarelli | CC0 | https://commons.wikimedia.org/wiki/File:Francesco_Zuccarelli,_Mountain_Landscape_with_Washerwomen_and_a_Fisherman,_1762-1765,_NGA_71590.jpg |
-| `lake_mountain_landscape` | Bonnie Moreland | CC0 | https://commons.wikimedia.org/wiki/File:Lake_Mountain_Landscape.jpg |
-| `landscape_mountains_phaistos` | Jebulon | CC0 | https://commons.wikimedia.org/wiki/File:Landscape_mountains_Phaistos.jpg |
-| `mountain_glacier_landscape_from_avopix` | Unknown @ AvoPix.com | CC0 | https://commons.wikimedia.org/wiki/File:Mountain_Glacier_Landscape_(from_AvoPix).jpg |
-| `mountain_landscape_lombardy_met_203199` | John Frederick Kensett | CC0 | https://commons.wikimedia.org/wiki/File:Mountain_Landscape,_Lombardy_MET_203199.jpg |
-| `mountain_landscape_from_splendid_mountain_waterc` | John Singer Sargent | CC0 | https://commons.wikimedia.org/wiki/File:Mountain_Landscape_(from_%22Splendid_Mountain_Watercolours%22_Sketchbook)_MET_219218.jpg |
-| `mountain_landscape_from_sketchbook_met_260776` | Albert Bierstadt | CC0 | https://commons.wikimedia.org/wiki/File:Mountain_Landscape_(from_Sketchbook)_MET_260776.jpg |
-| `mountain_landscape_met_211810` | Alexander Helwig Wyant | CC0 | https://commons.wikimedia.org/wiki/File:Mountain_Landscape_MET_211810.jpg |
+| `cascade_de_glandieu_octobre_2019_1` | Benoît Prieur | CC0 | https://commons.wikimedia.org/wiki/File:Cascade_de_Glandieu,_octobre_2019_(1).jpg |
+| `cascade_de_la_pissarde` | Wisi eu | CC0 | https://commons.wikimedia.org/wiki/File:Cascade_de_la_Pissarde.jpg |
+| `secret_caverns_waterfall_june_2024` | FossilDS | CC0 | https://commons.wikimedia.org/wiki/File:Secret_Caverns_Waterfall-_June_2024.jpg |
+| `waterfall_met_dp167062` | John Henry Twachtman | CC0 | https://commons.wikimedia.org/wiki/File:Waterfall_MET_DP167062.jpg |
+| `waterfall_slowmotion_manmade` | Jdubphotography | CC0 | https://commons.wikimedia.org/wiki/File:Waterfall_slowmotion_manmade.jpg |
 
 ## nature_illustrated
 
@@ -33,12 +28,7 @@ Each image ships at two widths: `<slug>_1080.jpg` and `<slug>_1440.jpg`.
 | `arbres_couleurs_2_trees_in_colour_public_domain_` | EN NOIR &amp; BLANC | CC0 | https://commons.wikimedia.org/wiki/File:Arbres-couleurs-2_-_trees_in_colour_-_Public_domain_book_illustration_(visual_explanation,_informative_drawing,_plate)_from_Larousse_du_XX%C3%A8me_si%C3%A8cle_1932.jpg |
 | `arbres_d_ornement_1_ornamental_trees_in_colour_p` | EN NOIR &amp; BLANC | CC0 | https://commons.wikimedia.org/wiki/File:Arbres_d%27ornement-1_-_ornamental_trees_in_colour-_Public_domain_book_illustration_(visual_explanation,_informative_drawing,_plate)_from_Larousse_du_XX%C3%A8me_si%C3%A8cle_1932.jpg |
 | `arbres_d_ornement_2_ornamental_trees_in_colour_p` | EN NOIR &amp; BLANC | CC0 | https://commons.wikimedia.org/wiki/File:Arbres_d%27ornement-2_-_ornamental_trees_in_colour_-_Public_domain_book_illustration_(visual_explanation,_informative_drawing,_plate)_from_Larousse_du_XX%C3%A8me_si%C3%A8cle_1932.jpg |
-| `large_flowering_sensitive_plant_mimosa_grandiflo` | Robert John Thornton | CC0 | https://commons.wikimedia.org/wiki/File:Large_flowering_sensitive_plant_(Mimosa_grandiflora)_-_New_illustration_of_the_Sexual_System_of_Carolus_von_Linnaeus_(1807)_-_BL.jpg |
-| `manilkara_zapota_byn` | Megustanlasframbuesas | CC0 | https://commons.wikimedia.org/wiki/File:Manilkara_zapota_BYN.jpg |
 | `plante_planche_plants_botanical_illustrations_pu` | EN NOIR &amp; BLANC | CC0 | https://commons.wikimedia.org/wiki/File:Plante_planche_-_Plants,_botanical_illustrations_-_Public_domain_illustration_from_Larousse_du_XX%C3%A8me_si%C3%A8cle_1932.jpg |
-| `plantes_m_dicinales_planche_1_medicinal_plants_m` | EN NOIR &amp; BLANC | CC0 | https://commons.wikimedia.org/wiki/File:Plantes_m%C3%A9dicinales_planche_1_-_Medicinal_plants,_medical_herbs,_botanical_illustrations,_plate_1_-_Public_domain_illustration_from_Larousse_du_XX%C3%A8me_si%C3%A8cle_1932.jpg |
-| `plantes_m_dicinales_planche_2_medicinal_plants_m` | EN NOIR &amp; BLANC | CC0 | https://commons.wikimedia.org/wiki/File:Plantes_m%C3%A9dicinales_planche_2_-_Medicinal_plants,_medical_herbs,_botanical_illustrations,_plate_2_-_Public_domain_illustration_from_Larousse_du_XX%C3%A8me_si%C3%A8cle_1932.jpg |
-| `the_illustrations_of_u_thambal_plant_and_thambal` | Pramodini, Khaidem | CC0 | https://commons.wikimedia.org/wiki/File:The_illustrations_of_U_Thambal_(%EA%AF%8E_%EA%AF%8A%EA%AF%9D%EA%AF%95%EA%AF%A5%EA%AF%9C)_plant_and_Thambal_(%EA%AF%8A%EA%AF%9D%EA%AF%95%EA%AF%A5%EA%AF%9C)_plant,_two_of_the_plants_which_are_of_high_cultural_importance_to_Meitei_civilization_(Kangleipak).jpg |
 
 ## Rejected during fetch
 
@@ -46,7 +36,22 @@ Kept for auditability: these were considered and refused.
 
 | File | Reason |
 | --- | --- |
-| File:Mountain Landscape 2025.jpg | too small (577px wide) |
+| File:Andharban Jungle Waterfall Pune.jpg | too small (1204px wide) |
+| File:Cascade de Bras Rouge 2024.jpg | too wide (aspect 1.50) |
+| File:Cascade de Glandieu, octobre 2019, drone (2).JPG | too wide (aspect 1.07) |
+| File:Hongjecheon Artificial Waterfall 2023-10-31.jpg | too wide (aspect 1.33) |
+| File:Kheda Waterfall, Hamirpur, Himachal Pradesh.jpg | too small (720px wide) |
+| File:Peaceful waterfall (Unsplash).jpg | too wide (aspect 1.50) |
+| File:Rangamati Shuvolong Waterfall natural Bangladesh.jpg | too wide (aspect 1.33) |
+| File:Raven's Crag Waterfall (1).jpg | not tall enough (1080px) |
+| File:Raven's Crag Waterfall (2).jpg | too small (1080px wide) |
+| File:Raven's Crag Waterfall (3).jpg | not tall enough (1078px) |
+| File:Waterfall at Rouken Glen, Autumn.jpg | too wide (aspect 1.33) |
+| File:Waterfall in Huascarán National Park - Peru.webm | unsupported mime video/webm |
+| File:Waterfall in Kerala.jpg | too small (1200px wide) |
+| File:Waterfall in forest.jpg | too wide (aspect 1.55) |
+| File:Waterfall on Araroa River.jpg | too wide (aspect 1.33) |
+| File:Waterfall on a green cliff (Unsplash).jpg | too wide (aspect 1.50) |
 | File:Acacia baileyana (Cootamundra wattle) by Rosa Fiveash.jpg | too small (771px wide) |
 | File:Araucaria angustifolia masked from Our Earth and its Story.png | too small (647px wide) |
 | File:Asteraceae disc floret.svg | unsupported mime image/svg+xml |
@@ -54,7 +59,9 @@ Kept for auditability: these were considered and refused.
 | File:Botanical illustration by Rosa Fiveash.jpg | too small (731px wide) |
 | File:Callistemon by Rosa Fiveash.jpg | too small (342px wide) |
 | File:Honeysuckles by Rosa Fiveash.jpg | too small (722px wide) |
+| File:Large flowering sensitive plant (Mimosa grandiflora) - New illustration of the Sexual System of Carolus von Linnaeus (1807) - BL.jpg | not tall enough (1995px) |
 | File:Lobelia by Rosa Fiveash.jpg | too small (730px wide) |
+| File:Manilkara zapota BYN.jpg | too wide (aspect 1.00) |
 | File:Naturalis Biodiversity Center - L.0939703 - Vreugdenhil, J. - Iris pseudacorus - Artwork - clean.jpg | too small (1070px wide) |
 | File:Phyllanthus fluitans illustration by R. C. (Robert Chodat).jpg | too small (522px wide) |
 | File:Plant by Rosa Fiveash.jpg | too small (753px wide) |

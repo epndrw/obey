@@ -55,7 +55,7 @@ class VerseAlarmReceiver : BroadcastReceiver() {
                                     context = context,
                                     verseId = verse.verseId,
                                     reference = verse.reference,
-                                    text = verse.text,
+                                    text = verse.fullText,
                                     bookNumber = ref.bookNumber,
                                     chapter = ref.chapter,
                                     verse = ref.verse,

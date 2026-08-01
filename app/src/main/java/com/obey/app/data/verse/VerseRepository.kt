@@ -11,6 +11,7 @@ import com.obey.app.verse.VerseSelection
 import com.obey.app.verse.VerseSelector
 import com.obey.app.verse.VerseSettings
 import com.obey.app.verse.VerseSurface
+import com.obey.app.verse.VerseTrimmer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -27,7 +28,10 @@ import kotlinx.coroutines.withContext
 data class DisplayVerse(
     val verseId: String,
     val reference: String,
+    /** Trimmed for the home screen. */
     val text: String,
+    /** Untrimmed, for sharing and the notification, where there is room. */
+    val fullText: String,
     val pool: VersePool,
     val tag: String?,
 )
@@ -179,7 +183,10 @@ class VerseRepository(
         return DisplayVerse(
             verseId = verse.verseId,
             reference = verse.reference(bookName),
-            text = text,
+            // Trimmed at a sentence or clause boundary rather than left to
+            // maxLines, which strands half-words like "...who enro...".
+            text = VerseTrimmer.trim(text),
+            fullText = text,
             pool = selection.pool,
             tag = selection.tag,
         )

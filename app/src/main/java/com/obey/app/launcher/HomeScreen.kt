@@ -143,11 +143,11 @@ private fun DayWordmark(now: LocalDateTime, modifier: Modifier = Modifier) {
 }
 
 /**
- * "13:50    29 DEC    4°C" laid across the middle of the wordmark.
+ * "13:50 ............ 31 JUL 4°C"
  *
- * Three equal-weight slots rather than SpaceBetween, so the date stays optically
- * centred on the wordmark even when the temperature is absent — which in v1 it
- * always is.
+ * Time hard left, date hard right, so nothing sits under the middle of the
+ * wordmark. The date used to be centred and landed squarely on the letterforms
+ * of a two-character day abbreviation ("SO", "PÁ"), which made both unreadable.
  */
 @Composable
 private fun StatusLine(
@@ -160,33 +160,32 @@ private fun StatusLine(
     val date = now.format(DateTimeFormatter.ofPattern("d MMM", locale)).uppercase(locale)
     val onBackground = MaterialTheme.colorScheme.onBackground
 
-    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
             text = time,
             style = OverlayLineStyle,
             color = onBackground,
-            textAlign = TextAlign.Start,
             maxLines = 1,
-            modifier = Modifier.weight(1f),
         )
-        Text(
-            text = date,
-            style = OverlayLineStyle,
-            color = onBackground,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            modifier = Modifier.weight(1f),
-        )
-        Box(modifier = Modifier.weight(1f)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = date,
+                style = OverlayLineStyle,
+                color = onBackground,
+                maxLines = 1,
+            )
             // Hidden entirely while null: no placeholder dashes.
             if (temperature != null) {
                 Text(
                     text = temperature.format(),
                     style = OverlayLineStyle,
                     color = onBackground,
-                    textAlign = TextAlign.End,
                     maxLines = 1,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.padding(start = 10.dp),
                 )
             }
         }

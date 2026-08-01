@@ -173,7 +173,13 @@ class VerseSelectorTest {
     @Test
     fun `selection is stable within a rotation bucket`() {
         val selector = VerseSelector(corpus, zone)
-        val settings = VerseSettings(struggleTags = threeStruggles)
+        // Explicit interval rather than the default: the default is now HOURLY,
+        // and a test about bucket stability must not silently change meaning
+        // when that product decision changes.
+        val settings = VerseSettings(
+            rotation = RotationInterval.EVERY_3_HOURS,
+            struggleTags = threeStruggles,
+        )
 
         // Two different instants inside the same 3-hour bucket.
         val first = selector.select(START, VerseSurface.HOME, settings, emptyList())
@@ -184,9 +190,18 @@ class VerseSelectorTest {
     }
 
     @Test
+    fun `the default rotation is hourly`() {
+        assertEquals(RotationInterval.HOURLY, RotationInterval.DEFAULT)
+        assertEquals(1, VerseSettings().rotation.hours)
+    }
+
+    @Test
     fun `selection changes between rotation buckets`() {
         val selector = VerseSelector(corpus, zone)
-        val settings = VerseSettings(struggleTags = threeStruggles)
+        val settings = VerseSettings(
+            rotation = RotationInterval.EVERY_3_HOURS,
+            struggleTags = threeStruggles,
+        )
 
         val ids = (0 until 8).map { bucket ->
             selector.select(
@@ -221,6 +236,7 @@ class VerseSelectorTest {
     fun `per-surface cooldown lets the same verse appear on a different surface`() {
         val selector = VerseSelector(corpus, zone)
         val settings = VerseSettings(
+            rotation = RotationInterval.EVERY_3_HOURS,
             perSurfaceCooldown = true,
             struggleTags = threeStruggles,
         )
@@ -237,6 +253,7 @@ class VerseSelectorTest {
     fun `global cooldown blocks the same verse on another surface`() {
         val selector = VerseSelector(corpus, zone)
         val settings = VerseSettings(
+            rotation = RotationInterval.EVERY_3_HOURS,
             perSurfaceCooldown = false,
             struggleTags = threeStruggles,
         )

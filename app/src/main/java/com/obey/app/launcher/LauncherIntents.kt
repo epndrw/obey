@@ -30,11 +30,18 @@ object LauncherIntents {
         if (!launched) context.toast(R.string.gesture_no_camera)
     }
 
-    fun openContacts(context: Context) {
+    /**
+     * The phone's own dialler, for calling or typing a number.
+     *
+     * ACTION_DIAL first: it resolves to whatever the user has set as their
+     * default phone app, which is the point. The contacts list is the fallback
+     * for tablets and other devices with no dialler at all.
+     */
+    fun openDialer(context: Context) {
         val launched = startFirstAvailable(
             context,
-            Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI),
             Intent(Intent.ACTION_DIAL),
+            Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI),
         )
         if (!launched) context.toast(R.string.gesture_no_contacts)
     }

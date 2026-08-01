@@ -60,7 +60,8 @@ class BackgroundCatalog(private val context: Context) {
         return BackgroundSource.Asset(
             family = family,
             slug = slug,
-            width = if (screenWidth > WIDTH_BREAKPOINT) 1440 else 1080,
+            // One shipped width, already cropped to the display aspect.
+            width = SHIPPED_WIDTH,
         )
     }
 
@@ -85,7 +86,7 @@ class BackgroundCatalog(private val context: Context) {
 
     companion object {
         private const val MANIFEST = "backgrounds/manifest.json"
-        private const val WIDTH_BREAKPOINT = 1200
+        private const val SHIPPED_WIDTH = 1080
         private const val TAG = "BackgroundCatalog"
 
         /**

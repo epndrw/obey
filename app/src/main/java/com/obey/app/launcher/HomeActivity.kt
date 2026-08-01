@@ -226,7 +226,7 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
                 // less readable than the app itself.
                 VerseShare.shareImage(
                     context = context,
-                    verse = ShareableVerse(target.reference, target.text),
+                    verse = ShareableVerse(target.reference, target.fullText),
                     background = background,
                     plan = legibility,
                     includeWordmark = shareWordmark,
@@ -270,8 +270,9 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
             onOpenSettings = viewModel::openSettings,
             modifier = Modifier.homeGestures { gesture ->
                 when (gesture) {
-                    HomeGesture.SwipeRight -> LauncherIntents.openCamera(context)
-                    HomeGesture.SwipeLeft -> LauncherIntents.openContacts(context)
+                    // Left opens the camera, right opens the dialler.
+                    HomeGesture.SwipeLeft -> LauncherIntents.openCamera(context)
+                    HomeGesture.SwipeRight -> LauncherIntents.openDialer(context)
                     HomeGesture.SwipeDown -> viewModel.openSearch()
                     HomeGesture.SwipeUp -> viewModel.openDrawer()
                     HomeGesture.DoubleTap -> {

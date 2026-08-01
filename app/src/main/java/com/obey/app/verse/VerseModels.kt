@@ -95,8 +95,7 @@ enum class RotationInterval(val hours: Int) {
     DAILY(24);
 
     companion object {
-        /** 3h by default: hourly burns through the corpus fast and feels restless. */
-        val DEFAULT = EVERY_3_HOURS
+        val DEFAULT = HOURLY
 
         fun fromHours(hours: Int): RotationInterval =
             entries.firstOrNull { it.hours == hours } ?: DEFAULT

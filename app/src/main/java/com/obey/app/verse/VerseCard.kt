@@ -13,13 +13,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,6 +54,16 @@ fun VerseBlock(
 ) {
     val textColour = if (plan.tone == TextTone.DARK) Color(0xFF0A0A0A) else Color.White
     val scrimColour = if (plan.tone == TextTone.DARK) Color.White else Color.Black
+
+    // A soft drop shadow in the OPPOSITE tone to the text. The scrim already
+    // guarantees the WCAG ratio; this is what makes the verse feel lifted off a
+    // photograph rather than printed flat onto it. Size is untouched.
+    val lift = Shadow(
+        color = (if (plan.tone == TextTone.DARK) Color.White else Color.Black)
+            .copy(alpha = 0.55f),
+        offset = Offset(0f, 2f),
+        blurRadius = 10f,
+    )
 
     Box(modifier = modifier.fillMaxSize()) {
         if (plan.scrimAlpha > 0f) {
@@ -105,6 +118,7 @@ fun VerseBlock(
                         fontSize = 17.sp,
                         lineHeight = 17.sp * 1.6f,
                         fontWeight = FontWeight.Light,
+                        style = LocalTextStyle.current.copy(shadow = lift),
                         maxLines = MAX_LINES,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -113,6 +127,7 @@ fun VerseBlock(
                         color = textColour.copy(alpha = 0.6f),
                         fontSize = 12.sp,
                         letterSpacing = 2.sp,
+                        style = LocalTextStyle.current.copy(shadow = lift),
                         modifier = Modifier.padding(top = 10.dp),
                     )
                 }

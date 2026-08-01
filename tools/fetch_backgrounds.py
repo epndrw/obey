@@ -30,6 +30,12 @@ USER_AGENT = "ObeyLauncher/0.1 (background asset fetcher; contact: project maint
 OUT_ROOT = "app/src/main/assets/backgrounds"
 WIDTHS = (1080, 1440)
 
+# The phone is 1080x2316 (aspect ~0.47). A landscape source cropped to that
+# loses most of its pixels, which is why the first batch looked soft. Require
+# portrait-ish sources and enough height to survive the crop.
+MAX_ASPECT = 0.95          # width / height; below 1.0 means taller than wide
+MIN_SOURCE_HEIGHT = 2200
+
 # Only these count as "safe to bundle". CC BY / CC BY-SA are deliberately absent:
 # they are free licences but they are not public domain and carry attribution
 # and share-alike obligations we are not set up to honour inside an app.
@@ -37,15 +43,17 @@ ACCEPTED_EXACT = {"cc0", "cc-zero"}
 ACCEPTED_PREFIXES = ("pd", "public")
 
 FAMILIES = {
+    # Subjects that are naturally vertical, so the source is portrait and the
+    # crop to a phone screen keeps most of the original pixels.
     "nature_photo": [
-        "incategory:CC-Zero mountain landscape",
-        "incategory:CC-Zero ocean sea horizon",
-        "incategory:CC-Zero forest trees mist",
-        "incategory:CC-Zero sky clouds sunset",
-        "incategory:CC-Zero desert dunes",
-        "incategory:CC-Zero lake water reflection",
-        "incategory:CC-Zero stone rock cliff",
-        "incategory:CC-Zero snow winter landscape",
+        "incategory:CC-Zero waterfall",
+        "incategory:CC-Zero forest tree trunk vertical",
+        "incategory:CC-Zero canyon cliff wall",
+        "incategory:CC-Zero mountain peak vertical",
+        "incategory:CC-Zero clouds sky vertical",
+        "incategory:CC-Zero rock formation tall",
+        "incategory:CC-Zero tree bark texture",
+        "incategory:CC-Zero waves water vertical",
     ],
     "nature_illustrated": [
         "incategory:CC-Zero botanical illustration plant",
@@ -124,7 +132,7 @@ def search_family(queries, wanted, rejected_log):
                 "gsrnamespace": 6,
                 "gsrlimit": 25,
                 "prop": "imageinfo",
-                "iiprop": "url|extmetadata|size|mime",
+                "iiprop": "url|extmetadata|size|mime|dimensions",
                 "iiurlwidth": max(WIDTHS),
             })
         except Exception as error:  # noqa: BLE001 - network is best-effort here
@@ -158,8 +166,16 @@ def search_family(queries, wanted, rejected_log):
                 continue
 
             width = info.get("width") or 0
+            height = info.get("height") or 0
             if width < max(WIDTHS):
                 rejected_log.append((title, f"too small ({width}px wide)"))
+                continue
+            if height < MIN_SOURCE_HEIGHT:
+                rejected_log.append((title, f"not tall enough ({height}px)"))
+                continue
+            aspect = width / height if height else 99
+            if aspect > MAX_ASPECT:
+                rejected_log.append((title, f"too wide (aspect {aspect:.2f})"))
                 continue
 
             thumb = info.get("thumburl")

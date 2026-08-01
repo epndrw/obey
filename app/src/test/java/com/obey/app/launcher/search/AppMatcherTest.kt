@@ -36,13 +36,19 @@ class AppMatcherTest {
     }
 
     @Test
-    fun `tier 4 matches initials`() {
-        assertEquals(Tier.INITIALS, AppMatcher.tierOf("Play Store", "ps"))
+    fun `initials do NOT match`() {
+        // "sp" used to surface Samsung Pass. It is not what anyone means.
+        assertNull(AppMatcher.tierOf("Samsung Pass", "sp"))
+        assertNull(AppMatcher.tierOf("Play Store", "ps"))
     }
 
     @Test
-    fun `tier 5 matches a subsequence`() {
-        assertEquals(Tier.SUBSEQUENCE, AppMatcher.tierOf("Spotify", "spfy"))
+    fun `subsequences do NOT match`() {
+        // These are the exact false positives reported from the device.
+        assertNull(AppMatcher.tierOf("WhatsApp", "sp"))
+        assertNull(AppMatcher.tierOf("Shepherd", "sp"))
+        assertNull(AppMatcher.tierOf("Knudge.me", "kee"))
+        assertNull(AppMatcher.tierOf("Spotify", "spfy"))
     }
 
     @Test
@@ -86,17 +92,39 @@ class AppMatcherTest {
 
     @Test
     fun `better tiers rank above worse tiers`() {
-        // One app per tier, deliberately fed in the wrong order.
-        // Note "Whatsapp" does NOT contain "sp" as a substring (w-h-a-t-s-a-p-p),
-        // it only matches as a subsequence -- which is exactly tier 5's job.
         val results = rank(
             "sp",
-            TestApp("Whatsapp"),       // tier 5: subsequence
-            TestApp("Samsung Pay"),    // tier 4: initials
             TestApp("Wisp"),           // tier 3: substring
+            TestApp("Obey Spike"),     // tier 2: word prefix
             TestApp("Spotify"),        // tier 1: prefix
         )
-        assertEquals(listOf("Spotify", "Wisp", "Samsung Pay", "Whatsapp"), results)
+        assertEquals(listOf("Spotify", "Obey Spike", "Wisp"), results)
+    }
+
+    // ---- the literal-match rules, from real device results ------------------
+
+    @Test
+    fun `searching sp returns only Spotify and Obey Spike`() {
+        val results = rank(
+            "sp",
+            TestApp("Spotify"),
+            TestApp("Obey Spike"),
+            TestApp("Samsung Pass"),
+            TestApp("Shepherd"),
+            TestApp("WhatsApp"),
+        )
+        assertEquals(listOf("Spotify", "Obey Spike"), results)
+    }
+
+    @Test
+    fun `searching kee returns only Keep`() {
+        val results = rank(
+            "kee",
+            TestApp("Keep"),
+            TestApp("Knudge.me"),
+            TestApp("Mckinzie program"),
+        )
+        assertEquals(listOf("Keep"), results)
     }
 
     @Test
@@ -139,5 +167,12 @@ class AppMatcherTest {
             TestApp("Gmail"),
         )
         assertEquals(listOf("Spotify"), results)
+    }
+
+    @Test
+    fun `a mid-word substring still matches`() {
+        // Dropping the loose tiers must not break finding "Play Store" by "store".
+        assertEquals(Tier.WORD_PREFIX, AppMatcher.tierOf("Play Store", "store"))
+        assertEquals(Tier.SUBSTRING, AppMatcher.tierOf("Spotify", "otif"))
     }
 }

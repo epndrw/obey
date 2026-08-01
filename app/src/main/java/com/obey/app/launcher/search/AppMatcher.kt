@@ -12,22 +12,22 @@ object AppMatcher {
     /**
      * Match quality, best first. Ordinal order IS the ranking, so don't reorder
      * these without meaning to.
+     *
+     * Deliberately LITERAL only. Initials ("sp" -> Samsung Pass) and subsequence
+     * ("sp" -> WhatsApp, Shepherd) matching were tried and removed: they buried
+     * the obvious answer under coincidences, so typing "kee" returned Knudge me
+     * and typing "sp" returned three apps the user was plainly not looking for.
+     * Every tier below requires the query to appear in the label verbatim.
      */
     enum class Tier {
         /** "spo" -> "Spotify" */
         PREFIX,
 
-        /** "sto" -> "Play Store" */
+        /** "sto" -> "Play Store", "spi" -> "Obey Spike" */
         WORD_PREFIX,
 
         /** "tif" -> "Spotify" */
         SUBSTRING,
-
-        /** "ps" -> "Play Store" */
-        INITIALS,
-
-        /** "spfy" -> "Spotify" */
-        SUBSEQUENCE,
     }
 
     private val COMBINING_MARKS = Regex("\\p{Mn}+")
@@ -61,22 +61,7 @@ object AppMatcher {
 
         if (normalisedLabel.contains(normalisedQuery)) return Tier.SUBSTRING
 
-        val initials = words.map { it.first() }.joinToString(separator = "")
-        if (initials.startsWith(normalisedQuery)) return Tier.INITIALS
-
-        if (isSubsequence(normalisedQuery, normalisedLabel)) return Tier.SUBSEQUENCE
-
         return null
-    }
-
-    /** Are all of [query]'s characters present in [label], in order? */
-    private fun isSubsequence(query: String, label: String): Boolean {
-        var queryIndex = 0
-        for (character in label) {
-            if (queryIndex == query.length) break
-            if (character == query[queryIndex]) queryIndex++
-        }
-        return queryIndex == query.length
     }
 
     /**
