@@ -34,16 +34,8 @@ class BackgroundAnalyzer(
         rect: NormalisedRect = NormalisedRect.VERSE_BAND,
     ): LegibilityPlan = withContext(Dispatchers.IO) {
         when (source) {
-            // Flat theme background: the theme already guarantees its own contrast.
-            is BackgroundSource.Pure -> LegibilityPlan(
-                tone = TextTone.DARK,
-                scrimAlpha = 0f,
-                blurRadiusDp = 0f,
-                contrastRatio = TextLegibility.contrastRatio(
-                    TextLegibility.relativeLuminance(0x0A, 0x0A, 0x0A),
-                    TextLegibility.relativeLuminance(0xFF, 0xFF, 0xFF),
-                ),
-            )
+            // Flat theme background: the theme already guarantees its contrast.
+            is BackgroundSource.Pure -> LegibilityPlan.FOR_PURE
 
             // Gradients are known analytically, so there is nothing to decode:
             // sample the two stops directly and skip the bitmap path entirely.
@@ -51,10 +43,17 @@ class BackgroundAnalyzer(
                 TextLegibility.plan(gradientSample(source, rect), blurSupported)
             }
 
-            is BackgroundSource.Asset -> cached(source.key, rect) {
+            is BackgroundSource.Asset -> {
+                // An image that cannot be decoded also cannot be drawn, so what
+                // the user actually sees is the black window behind it. Plan for
+                // that, and never cache it -- a guess derived from a failed read
+                // would outlive the failure.
                 val sample = sampleAsset(source.path, rect)
-                    ?: LuminanceSample(mean = 0.5, variance = 0.09) // treat unknown as worst case
-                TextLegibility.plan(sample, blurSupported)
+                if (sample == null) {
+                    LegibilityPlan.FOR_PURE
+                } else {
+                    cached(source.key, rect) { TextLegibility.plan(sample, blurSupported) }
+                }
             }
         }
     }

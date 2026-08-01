@@ -263,6 +263,23 @@ Two non-obvious things it encodes:
   are stored at UTC midnight — read them in `ZoneId.of("UTC")` or the day
   shifts.
 
+- **assets/backgrounds/manifest.json must match the files that ship.** The
+  fetcher writes the manifest and the dark-image filter deletes files
+  afterwards, so the two drift. When they did, the launcher selected a slug with
+  no image: nothing was painted, `sampleAsset` returned null, the analyzer fell
+  back to "assume mid-grey", and the home screen rendered near-black text on a
+  black window. `BackgroundCatalog` now filters by what is actually in
+  `assets.list()`, a failed decode plans for the black window instead of
+  guessing, and `BundledBackgroundsTest` fails the build on any drift. Every
+  existing test checked the image files; none checked the manifest.
+- **There is one definition of the flat-background plan**,
+  `LegibilityPlan.FOR_PURE`. It was written out by hand in both the analyzer and
+  the home ViewModel, so flipping PURE from white to black fixed one copy and
+  left the other painting black text on a black screen.
+- **The text halo is for images only** (`LegibilityPlan.needsHalo`). Over a flat
+  background it is blur with nothing to separate the text from, and it reads as
+  a smudge.
+
 ## Known gaps in this scaffold
 - No launcher icon has been designed. `ic_launcher_foreground.xml` is a plain
   placeholder ring, not final branding.

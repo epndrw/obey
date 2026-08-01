@@ -20,13 +20,17 @@ package com.obey.app.verse
 object VerseTrimmer {
 
     /**
-     * Four lines at 17sp on a 1080px-wide phone.
+     * Six lines of Montserrat at 19sp on a 1080px-wide phone.
      *
-     * Measured from the device rather than guessed: the reported "…who enro…"
-     * cut happened at roughly 160 characters, so the budget has to sit just
-     * under that or the trimmer never engages and maxLines does the cutting.
+     * Measured on the device, not guessed. Montserrat is wider than the font
+     * this was first tuned for: at four lines the cut landed around 130
+     * characters, well under the old 155 budget, so the trimmer never engaged
+     * and maxLines did the cutting mid-word. Six lines hold roughly 190
+     * characters and there is room for them on screen, so the budget sits just
+     * under that — most verses now show whole and the trimmer only fires on the
+     * genuinely long ones.
      */
-    const val DEFAULT_BUDGET = 155
+    const val DEFAULT_BUDGET = 180
 
     /**
      * Never return a fragment shorter than this share of the budget: cutting

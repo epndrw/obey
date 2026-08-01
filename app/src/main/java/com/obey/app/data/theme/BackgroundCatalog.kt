@@ -30,6 +30,23 @@ class BackgroundCatalog(private val context: Context) {
     }
 
     /**
+     * Slugs whose image file is genuinely present in the APK.
+     *
+     * The manifest is written by tools/fetch_backgrounds.py and the images are
+     * pruned afterwards by the dark-image filter, so the two can drift apart.
+     * When they did, the launcher picked a slug with no file: nothing was
+     * painted, the analyzer could not sample it, and the home screen ended up
+     * dark text on a black window. Trusting the filesystem over the manifest
+     * makes that unreachable no matter what the JSON says.
+     */
+    private fun shippedSlugs(family: ThemeFamily): List<String> {
+        val folder = family.assetFolder ?: return slugs(family)
+        val files = runCatching { context.assets.list("backgrounds/$folder") }
+            .getOrNull().orEmpty().toSet()
+        return slugs(family).filter { "${it}_$SHIPPED_WIDTH.jpg" in files }
+    }
+
+    /**
      * The background for [date].
      *
      * DAILY is derived from the epoch day, so it is stable across process
@@ -45,7 +62,8 @@ class BackgroundCatalog(private val context: Context) {
     ): BackgroundSource {
         if (family == ThemeFamily.PURE) return BackgroundSource.Pure
 
-        val available = slugs(family)
+        val available =
+            if (family == ThemeFamily.MINIMAL_GRAPHIC) slugs(family) else shippedSlugs(family)
         if (available.isEmpty()) return BackgroundSource.Pure
 
         val slug = when (mode) {

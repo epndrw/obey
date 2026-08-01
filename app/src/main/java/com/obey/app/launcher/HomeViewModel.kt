@@ -161,7 +161,7 @@ class HomeViewModel(
     private val _background = MutableStateFlow<BackgroundSource>(BackgroundSource.Pure)
     val background: StateFlow<BackgroundSource> = _background.asStateFlow()
 
-    private val _legibility = MutableStateFlow(DEFAULT_PLAN)
+    private val _legibility = MutableStateFlow(LegibilityPlan.FOR_PURE)
     val legibility: StateFlow<LegibilityPlan> = _legibility.asStateFlow()
 
     private val _sheetVerse = MutableStateFlow<DisplayVerse?>(null)
@@ -645,14 +645,6 @@ class HomeViewModel(
         60_000L - (from.second * 1_000L + from.nano / 1_000_000L)
 
     companion object {
-        /** PURE background: dark text on white, 21:1, nothing to compute. */
-        private val DEFAULT_PLAN = LegibilityPlan(
-            tone = TextTone.DARK,
-            scrimAlpha = 0f,
-            blurRadiusDp = 0f,
-            contrastRatio = 21.0,
-        )
-
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 HomeViewModel(

@@ -29,9 +29,35 @@ data class LegibilityPlan(
 ) {
     val passesWcag: Boolean get() = contrastRatio >= TextLegibility.TARGET_CONTRAST
 
+    /**
+     * Whether text needs a contrasting halo behind it.
+     *
+     * Only over an image. On a flat background the halo is pure blur with
+     * nothing to separate the text from, and it reads as a smudge.
+     */
+    val needsHalo: Boolean get() = scrimAlpha > 0f || blurRadiusDp > 0f
+
     companion object {
         const val MAX_SCRIM_ALPHA = 0.85f
         const val BLUR_RADIUS_DP = 12f
+
+        /**
+         * The flat-background plan: white on black, nothing to compute.
+         *
+         * The single definition of it. It used to be written out by hand in
+         * both the analyzer and the home ViewModel, so switching PURE from
+         * white to black fixed one copy and left the other painting black text
+         * on a black screen.
+         */
+        val FOR_PURE = LegibilityPlan(
+            tone = TextTone.LIGHT,
+            scrimAlpha = 0f,
+            blurRadiusDp = 0f,
+            contrastRatio = TextLegibility.contrastRatio(
+                TextLegibility.relativeLuminance(0xFF, 0xFF, 0xFF),
+                TextLegibility.relativeLuminance(0x0A, 0x0A, 0x0A),
+            ),
+        )
     }
 }
 

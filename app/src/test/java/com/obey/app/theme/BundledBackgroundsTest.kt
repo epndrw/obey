@@ -142,6 +142,40 @@ class BundledBackgroundsTest {
         }
     }
 
+    /**
+     * The manifest is what the app reads; the files are what it can draw.
+     *
+     * These drifted apart once: the fetcher wrote 14 nature_photo slugs, the
+     * dark-image filter then deleted 9 of the files, and the launcher happily
+     * selected one of the 9. Nothing was painted, the analyzer could not sample
+     * it, and the home screen rendered dark text on a black window. Neither
+     * side alone was wrong, so no existing test caught it.
+     */
+    @Test
+    fun `manifest lists exactly the images that ship`() {
+        val manifest = File(backgroundsDir, "manifest.json").readText()
+        val listed = Regex("\"slug\"\\s*:\\s*\"([^\"]+)\"")
+            .findAll(manifest).map { it.groupValues[1] }.toSet()
+        val onDisk = backgroundsDir.listFiles { f: File -> f.isDirectory }
+            .orEmpty()
+            .flatMap { dir ->
+                dir.listFiles { f: File -> f.name.endsWith("_1080.jpg") }
+                    .orEmpty()
+                    .map { it.name.removeSuffix("_1080.jpg") }
+            }.toSet()
+
+        assertEquals(
+            "manifest entries with no image file",
+            emptySet<String>(),
+            listed - onDisk,
+        )
+        assertEquals(
+            "image files missing from the manifest",
+            emptySet<String>(),
+            onDisk - listed,
+        )
+    }
+
     @Test
     fun `LICENSES covers every bundled file`() {
         val licences = File(backgroundsDir, "LICENSES.md")

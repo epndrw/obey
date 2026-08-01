@@ -92,12 +92,16 @@ fun IdleHome(
     // One tone for the whole surface, taken from the background. Without this
     // the app names stay near-black over a dark photo and disappear.
     val tint = if (legibility.tone == TextTone.DARK) Color(0xFF0A0A0A) else Color.White
-    val shadow = Shadow(
-        color = (if (legibility.tone == TextTone.DARK) Color.White else Color.Black)
-            .copy(alpha = 0.55f),
-        offset = Offset(0f, 2f),
-        blurRadius = 12f,
-    )
+    val shadow = if (!legibility.needsHalo) {
+        null
+    } else {
+        Shadow(
+            color = (if (legibility.tone == TextTone.DARK) Color.White else Color.Black)
+                .copy(alpha = 0.55f),
+            offset = Offset(0f, 2f),
+            blurRadius = 12f,
+        )
+    }
 
     Column(
         modifier = modifier
@@ -168,7 +172,7 @@ private fun ClockBlock(
     use24Hour: Boolean,
     nextEvent: AgendaEvent?,
     tint: Color,
-    shadow: Shadow,
+    shadow: Shadow?,
 ) {
     val locale = currentLocale()
     val pattern = if (use24Hour) "HH:mm" else "h:mm"
@@ -215,7 +219,7 @@ private fun ClockBlock(
 private fun VerseBlock(
     verse: DisplayVerse?,
     tint: Color,
-    shadow: Shadow,
+    shadow: Shadow?,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
@@ -230,7 +234,10 @@ private fun VerseBlock(
             text = verse.text,
             style = VerseTextStyle.copy(shadow = shadow),
             color = tint,
-            maxLines = 4,
+            // Must stay in step with VerseTrimmer.DEFAULT_BUDGET: the trimmer
+            // cuts at a sentence or clause, maxLines cuts mid-word, and
+            // whichever is tighter is the one the reader sees.
+            maxLines = 6,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
@@ -246,7 +253,7 @@ private fun VerseBlock(
 private fun AppSlots(
     slots: List<AppItem?>,
     tint: Color,
-    shadow: Shadow,
+    shadow: Shadow?,
     onAppClick: (AppItem) -> Unit,
     onAppLongClick: (AppItem) -> Unit,
     onEmptySlotClick: (Int) -> Unit,
@@ -283,7 +290,7 @@ private fun AppSlots(
 @Composable
 private fun EmptySlot(
     tint: Color,
-    shadow: Shadow,
+    shadow: Shadow?,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
