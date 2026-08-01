@@ -19,3 +19,12 @@ build/
 *.jks
 *.keystore
 keystore.properties
+
+# Built language packs: regenerate with tools/build_language_pack.py and upload
+# to a GitHub release. Never committed — they are 4 MB of derived data.
+build/packs/
+
+# An empty clone of the GitHub repo that ended up inside the project folder.
+# Ignored rather than deleted: it is yours to remove. It has no commits, so git
+# cannot index it and `git add` fails without this line.
+obey github/

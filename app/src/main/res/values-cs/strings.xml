@@ -1,0 +1,293 @@
+<resources>
+    <!-- app_name is deliberately untranslated: the launcher is called Obey everywhere. -->
+
+    <!-- Onboarding -->
+    <string name="onboarding_continue">Pokračovat</string>
+    <string name="onboarding_finish">Hotovo</string>
+    <string name="onboarding_intro_headline">Klidnější domovská obrazovka</string>
+    <string name="onboarding_intro_body">Obey nahradí domovskou obrazovku prostým textem a prázdným místem — a to místo vrátí Písmu.</string>
+    <string name="onboarding_struggles_headline">S čím chceš pomoct?</string>
+    <string name="onboarding_struggles_body">Vyber tři. Pořadí, ve kterém je klepneš, je pořadí důležitosti.</string>
+    <string name="onboarding_pick_three">Vybráno %1$d ze 3</string>
+    <string name="onboarding_theme_headline">Jak to má vypadat?</string>
+    <string name="onboarding_theme_body">Další možnosti přibudou. Můžeš to kdykoli změnit.</string>
+    <string name="theme_default">Papír — bílá a téměř černá</string>
+    <string name="theme_ink">Inkoust — obráceně</string>
+    <string name="onboarding_permissions_headline">Několik oprávnění</string>
+    <string name="onboarding_permissions_body">Každé je volitelné. Obey funguje i bez nich; některé části jen zůstanou tiché.</string>
+    <string name="permission_home_title">Být tvojí domovskou obrazovkou</string>
+    <string name="permission_home_reason">Bez toho tlačítko Domů otevře tvůj starý launcher místo Obey.</string>
+    <string name="permission_notifications_title">Posílat oznámení</string>
+    <string name="permission_notifications_reason">Slouží jen k umístění verše do lišty oznámení. K ničemu jinému.</string>
+    <string name="permission_allow">Povolit</string>
+    <string name="permission_granted">Už povoleno</string>
+
+    <!-- Struggles -->
+    <string name="struggle_lust_and_purity">Žádostivost a čistota</string>
+    <string name="struggle_anxiety_and_fear">Úzkost a strach</string>
+    <string name="struggle_anger">Hněv</string>
+    <string name="struggle_loneliness">Osamělost</string>
+    <string name="struggle_doubt">Pochybnosti</string>
+    <string name="struggle_pride">Pýcha</string>
+    <string name="struggle_laziness_and_discipline">Lenost a kázeň</string>
+    <string name="struggle_comparison_and_envy">Srovnávání a závist</string>
+    <string name="struggle_addiction">Závislost</string>
+    <string name="struggle_bitterness_and_forgiveness">Hořkost a odpuštění</string>
+    <string name="struggle_grief">Zármutek</string>
+    <string name="struggle_money_and_greed">Peníze a chamtivost</string>
+    <string name="struggle_identity_and_purpose">Identita a smysl</string>
+    <string name="struggle_discouragement">Malomyslnost</string>
+
+    <!-- Verse priorities -->
+    <string name="verse_settings_title">Zaměření veršů</string>
+    <string name="verse_settings_body">Jak často se který druh verše objeví. Součet je vždy jeden celek, takže zvýšení jednoho sníží ostatní. Změny se projeví při další obměně, ne na verši, který je právě na obrazovce.</string>
+    <string name="pool_struggle">Tvoje zápasy</string>
+    <string name="pool_popular">Známé verše</string>
+    <string name="pool_core">Základní pravdy</string>
+    <string name="verse_settings_struggles">Tvoje zápasy, v pořadí</string>
+    <string name="verse_settings_struggles_body">Klepnutím odebereš. Klepnutím na nevybraný ho přidáš na konec. Tři najednou.</string>
+    <string name="verse_settings_rotation">Měnit verš každých</string>
+    <string name="verse_settings_cooldown">Neopakovat verš po dobu</string>
+    <string name="verse_settings_per_surface">Zvlášť pro každé místo</string>
+    <string name="verse_settings_per_surface_body">Vypnuto znamená, že verš viděný na domovské obrazovce se neobjeví i v oznámení.</string>
+    <string name="rotation_1">1 hodina</string>
+    <string name="rotation_3">3 hodiny</string>
+    <string name="rotation_6">6 hodin</string>
+    <string name="rotation_24">Jednou denně</string>
+    <string name="cooldown_7">7 dní</string>
+    <string name="cooldown_14">14 dní</string>
+    <string name="cooldown_21">21 dní</string>
+    <string name="verse_settings_open">Zaměření veršů</string>
+
+    <!-- Verse actions -->
+    <string name="verse_action_save">Uložit</string>
+    <string name="verse_action_unsave">Odebrat z uložených</string>
+    <string name="verse_action_share">Sdílet jako obrázek</string>
+    <string name="verse_action_next">Další verš</string>
+    <string name="verse_action_why">Proč tento verš?</string>
+    <string name="verse_action_copy">Kopírovat</string>
+    <string name="verse_copied">Zkopírováno</string>
+
+    <!-- Reader -->
+    <string name="reader_close">Zavřít</string>
+    <string name="reader_open">Číst</string>
+
+    <!-- Saved verses -->
+    <string name="saved_title">Uložené</string>
+    <string name="saved_empty">Zatím nic uloženého. Podrž prst na verši a ulož si ho.</string>
+    <string name="saved_search_hint">Hledat v uložených verších</string>
+    <string name="saved_note_hint">Přidat poznámku</string>
+    <string name="saved_delete">Smazat</string>
+    <string name="saved_open">Uložené verše</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_daily_verse">Verš na den</string>
+    <string name="notif_channel_daily_verse_desc">Verš v časech, které si zvolíš. Ve výchozím stavu tiše.</string>
+    <string name="notif_action_read_chapter">Číst kapitolu</string>
+    <string name="notif_settings_title">Verš na den</string>
+    <string name="notif_settings_enable">Posílat mi verš</string>
+    <string name="notif_settings_times">Časy</string>
+    <string name="notif_settings_times_body">Až čtyři denně. Klepnutím na čas ho odebereš.</string>
+    <string name="notif_settings_add_time">Přidat čas</string>
+    <string name="notif_settings_inexact">Přesné budíky nejsou povoleny, takže verše mohou dorazit o pár minut později. Povolit je můžeš v nastavení Androidu.</string>
+    <string name="notif_settings_allow_exact">Povolit přesné časování</string>
+    <string name="share_wordmark_title">Značka na sdílených obrázcích</string>
+    <string name="share_wordmark_body">Malé „OBEY“ v rohu obrázků, které sdílíš.</string>
+
+    <!-- Usage monitor -->
+    <string name="monitor_channel_name">Limity aplikací</string>
+    <string name="monitor_channel_desc">Zobrazuje se, když Obey hlídá tvoje limity. Vyžaduje to Android; skrýt to nelze.</string>
+    <string name="monitor_notification_title">Hlídám tvoje limity</string>
+    <string name="monitor_notification_text">Jen když je obrazovka zapnutá, a jen u aplikací, které sis zvolil.</string>
+
+    <!-- Overlay -->
+    <string name="overlay_reached_limit">Dnešní limit je vyčerpaný.</string>
+    <string name="overlay_read_for">Číst %1$d minut</string>
+    <string name="overlay_wait">Počkat %1$d sekund</string>
+    <string name="overlay_wait_counting">%1$d…</string>
+    <string name="overlay_close">✕</string>
+    <string name="overlay_close_question">Kolik času potřebuješ?</string>
+    <string name="overlay_bypass_minutes">%1$d minut</string>
+    <string name="overlay_bypass_today">Zbytek dneška</string>
+    <string name="overlay_reading_progress">Zbývá %1$d minut čtení</string>
+    <string name="overlay_reading_done">Hotovo — můžeš se vrátit.</string>
+
+    <!-- Focus settings -->
+    <string name="focus_title">Soustředění</string>
+    <string name="focus_open">Limity aplikací</string>
+    <string name="focus_limits_heading">Denní limity</string>
+    <string name="focus_add_app">Přidat aplikaci</string>
+    <string name="focus_used_of">%1$s z %2$s dnes</string>
+    <string name="focus_dismissal_heading">Cesty ven</string>
+    <string name="focus_allow_read">Nabídnout „čtením dál“</string>
+    <string name="focus_allow_wait">Nabídnout „počkat si“</string>
+    <string name="focus_read_minutes">Požadované čtení</string>
+    <string name="focus_wait_seconds">Délka odpočtu</string>
+    <string name="focus_minutes">%1$d min</string>
+    <string name="focus_seconds">%1$d s</string>
+    <string name="focus_no_limits">Zatím žádné limity. Začni přidáním aplikace.</string>
+
+    <!-- Permissions -->
+    <string name="permissions_title">Oprávnění</string>
+    <string name="permissions_open">Oprávnění</string>
+    <string name="perm_usage_title">Přístup k využití</string>
+    <string name="perm_usage_body">Umožní Obey vidět, která aplikace je otevřená, aby poznal, kdy jsi vyčerpal limit. Obey nikdy nevidí, co v aplikaci děláš — jen která je vepředu a jak dlouho. Nic neopouští tvůj telefon.</string>
+    <string name="perm_overlay_title">Zobrazovat přes jiné aplikace</string>
+    <string name="perm_overlay_body">Umožní Obey zobrazit obrazovku limitu přes aplikaci, kterou používáš. Je to jediný způsob, jak se k tobě dostat bez ovládnutí telefonu, a vždy ji můžeš zavřít.</string>
+    <string name="perm_battery_title">Neomezená baterie</string>
+    <string name="perm_battery_body">Android může Obey na pozadí zastavit kvůli úspoře energie. Bez tohoto mohou limity bez varování přestat fungovat. Obey se dotazuje jen při zapnuté obrazovce.</string>
+    <string name="perm_granted">Uděleno</string>
+    <string name="perm_missing">Neuděleno</string>
+    <string name="perm_fix">Napravit</string>
+    <string name="perm_oem_title">%1$s vyžaduje ještě jeden krok</string>
+    <string name="perm_oem_body">Na telefonech %1$s systém zastavuje aplikace na pozadí bez ohledu na nastavení Androidu. Bez těchto kroků limity po čase přestanou fungovat — je to nejčastější důvod, proč podobné aplikace vypadají rozbitě.</string>
+    <string name="perm_oem_open">Otevřít nastavení</string>
+    <string name="perm_oem_unavailable">Tato obrazovka na tomto telefonu není. Postupuj podle kroků výše ručně.</string>
+
+    <!-- Off-ramp -->
+    <string name="offramp_title">Odchod</string>
+    <string name="offramp_open">Přechod jinam</string>
+    <string name="offramp_switch_title">Vrátit se ke staré domovské obrazovce</string>
+    <string name="offramp_switch_body">Vyber jakoukoli jinou domovskou aplikaci a tvůj starý launcher se hned vrátí. Nic se nesmaže a kdykoli se můžeš vrátit.</string>
+    <string name="offramp_switch_action">Vybrat domovskou aplikaci</string>
+    <string name="offramp_keep_title">Zachovat funkce, zrušit launcher</string>
+    <string name="offramp_keep_body">Obey přestane být domovskou obrazovkou, ale verše, oznámení, uložené verše, čtečka i limity aplikací fungují dál. Odsud to lze vrátit zpět.</string>
+    <string name="offramp_keep_action">Přestat být domovskou obrazovkou</string>
+    <string name="offramp_restore_action">Být zase domovskou obrazovkou</string>
+    <string name="offramp_keep_active">Launcher je vypnutý. Všechno ostatní běží dál.</string>
+
+    <!-- Data + about -->
+    <string name="data_title">Data</string>
+    <string name="data_open">Data</string>
+    <string name="data_export">Exportovat uložené verše</string>
+    <string name="data_clear_history">Vymazat historii veršů</string>
+    <string name="data_reset_onboarding">Resetovat úvodní nastavení</string>
+    <string name="about_title">O aplikaci</string>
+    <string name="about_open">O aplikaci</string>
+    <string name="about_version">Verze %1$s</string>
+    <string name="about_licences">Licence</string>
+    <string name="about_bible_attribution">Text Bible: World English Bible (volné dílo, eBible.org). „World English Bible“ je ochranná známka eBible.org.</string>
+    <string name="verse_why_pool">Vybráno z „%1$s“.</string>
+    <string name="verse_why_struggle">Vybráno z „%1$s“, pro %2$s.</string>
+
+    <!-- Appearance -->
+    <string name="appearance_title">Vzhled</string>
+    <string name="appearance_open">Vzhled</string>
+    <string name="appearance_family">Pozadí</string>
+    <string name="family_pure">Žádné — čistě bílé nebo černé</string>
+    <string name="family_nature_photo">Fotografie přírody</string>
+    <string name="family_nature_illustrated">Příroda, ilustrovaná</string>
+    <string name="family_minimal_graphic">Minimalistická grafika</string>
+    <string name="appearance_mode">Změna pozadí</string>
+    <string name="mode_daily">Každý den</string>
+    <string name="mode_fixed">Zůstává stejné</string>
+    <string name="appearance_grayscale">Odstíny šedi</string>
+    <string name="appearance_grayscale_body">Vykreslí celý launcher bez barev. Aplikace fungují normálně; jen přestanou křičet.</string>
+    <string name="appearance_pick_image">Vybrat obrázek</string>
+    <string name="appearance_no_images">Pro tuto skupinu zatím nejsou přiložené obrázky.</string>
+    <string name="appearance_contrast">Kontrast verše zde: %1$s:1</string>
+
+    <!-- Home -->
+    <string name="home_no_favourites">Přejeď nahoru a vyber si aplikace</string>
+
+    <!-- Search -->
+    <string name="search_hint">Hledat aplikace</string>
+    <string name="search_no_results">Nic neodpovídá</string>
+
+    <!-- Drawer -->
+    <string name="drawer_title">Všechny aplikace</string>
+
+    <!-- App actions sheet -->
+    <string name="action_rename">Přejmenovat</string>
+    <string name="action_hide">Skrýt</string>
+    <string name="action_unhide">Zobrazit</string>
+    <string name="action_add_favourite">Přidat mezi oblíbené</string>
+    <string name="action_remove_favourite">Odebrat z oblíbených</string>
+    <string name="action_app_info">Informace o aplikaci</string>
+    <string name="action_uninstall">Odinstalovat</string>
+    <string name="action_cancel">Zrušit</string>
+    <string name="action_save">Uložit</string>
+    <string name="rename_title">Přejmenovat aplikaci</string>
+    <string name="rename_reset">Vrátit původní název</string>
+    <string name="favourites_full">Oblíbené jsou plné (max 8). Nejdřív jednu odeber.</string>
+
+    <!-- Gestures -->
+    <string name="gesture_no_camera">Nenalezena žádná aplikace fotoaparátu</string>
+    <string name="gesture_no_contacts">Nenalezena žádná aplikace kontaktů</string>
+    <string name="gesture_lock_needs_permission">Nejdřív v nastavení zapni zamykání dvojím klepnutím</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Nastavení</string>
+    <string name="settings_auto_launch_title">Automaticky spustit jediný výsledek</string>
+    <string name="settings_auto_launch_body">Když napsanému textu odpovídá přesně jedna aplikace, rovnou ji otevři.</string>
+    <string name="settings_double_tap_lock_title">Zamknout dvojím klepnutím</string>
+    <string name="settings_double_tap_lock_body">Dvojím klepnutím na domovskou obrazovku zamkneš telefon. Vyžaduje to oprávnění správce zařízení, které Obey umožní pouze zamknout obrazovku — nic víc. Kdykoli ho můžeš odebrat.</string>
+    <string name="settings_grant">Udělit oprávnění</string>
+    <string name="settings_close">Zavřít</string>
+    <string name="device_admin_explanation">Umožní Obey zamknout obrazovku, když dvakrát klepneš na domovskou obrazovku. Obey nepoužívá žádné jiné pravomoci správce.</string>
+
+    <!-- Home slots -->
+    <string name="slot_empty">aplikace</string>
+    <string name="slot_pick_title">Vyber aplikaci</string>
+
+    <!-- Home settings sheet -->
+    <string name="sheet_bible">Bible</string>
+    <string name="sheet_saved">Uložené citáty</string>
+    <string name="sheet_saved_caption">Verše, které sis nechal</string>
+    <string name="sheet_background">Pozadí</string>
+    <string name="sheet_background_caption">Barva nebo fotografie</string>
+    <string name="sheet_quote_theme">Téma citátů</string>
+    <string name="sheet_quote_theme_caption">Které verše dostáváš</string>
+    <string name="sheet_blocking">Limity aplikací</string>
+    <string name="sheet_blocking_caption">Zablokovat aplikaci po stanoveném čase</string>
+    <string name="sheet_clock">Hodiny</string>
+    <string name="agenda_all_day">celý den</string>
+    <string name="calendar_permission_denied">Přístup ke kalendáři nebyl udělen</string>
+    <string name="sheet_calendar">Kalendář</string>
+    <string name="sheet_calendar_caption">Zobrazit nadcházející události a datum</string>
+    <string name="sheet_battery">Zobrazit procenta baterie</string>
+    <string name="sheet_settings">Nastavení</string>
+    <string name="sheet_community">Komunita</string>
+    <string name="sheet_switch_launcher">Změnit výchozí domovskou aplikaci</string>
+
+    <!-- Blocking -->
+    <string name="blocking_title">Limity aplikací</string>
+    <string name="blocking_body">Napiš aplikaci a nastav, kolik času s ní denně dostaneš. Až čas vyprší, objeví se přes ni verš.</string>
+    <string name="blocking_type_app">Napiš název aplikace</string>
+    <string name="blocking_deadline">Povolený čas na den</string>
+    <string name="blocking_used">%1$s z %2$s dnes</string>
+
+    <!-- Clock -->
+    <string name="clock_title">Hodiny</string>
+    <string name="clock_24h">24hodinový čas</string>
+    <string name="clock_seconds">Zobrazit sekundy</string>
+
+    <!-- Community -->
+    <string name="community_title">Komunita</string>
+    <string name="community_body">Obey je na začátku. Když ti něco přijde špatně, nebo když verš přišel v pravou chvíli, stojí to za slyšení.</string>
+
+    <string name="feature_coming">Zatím není hotové — přepínač se uloží a projeví se, až to dorazí.</string>
+
+    <string name="clock_24_hour">24hodinové hodiny</string>
+    <string name="community_intro">Obey nemá účty ani server. Co má, jsi ty — a ten, komu ho předáš.</string>
+    <string name="community_invite">Pozvat někoho</string>
+    <string name="community_share_text">Obey — tichá domovská obrazovka, která ti dává Písmo místo hluku.</string>
+    <string name="community_feedback">Poslat zpětnou vazbu</string>
+    <string name="community_feedback_subject">Zpětná vazba k Obey</string>
+    <string name="community_suggest_verse">Navrhnout verš</string>
+    <string name="community_verse_subject">Obey — návrh verše</string>
+
+    <string name="sheet_language">Jazyk</string>
+    <string name="language_title">Jazyk</string>
+    <string name="language_intro">Výběrem jazyka se stáhne jeho Bible. Uložené verše a zvolená témata zůstanou zachovány.</string>
+    <string name="language_installed">Nainstalováno</string>
+    <string name="language_active">Používá se</string>
+    <string name="language_unpublished">Zatím nedostupné</string>
+    <string name="language_download">Stáhnout %1$s</string>
+    <string name="language_downloading">Stahování… %1$d %%</string>
+    <string name="language_downloading_unknown">Stahování…</string>
+    <string name="language_failed">Stažení selhalo. Klepnutím to zkus znovu.</string>
+    <string name="language_delete">Odebrat stažené</string>
+    <string name="language_storage">Stažené Bible: %1$s</string>
+    <string name="language_needs_network">Bez připojení. Připoj se a zkus to znovu.</string>
+</resources>

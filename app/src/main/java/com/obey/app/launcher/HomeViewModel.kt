@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -334,6 +335,12 @@ class HomeViewModel(
     // ---- language ----------------------------------------------------------
 
     val languageRows: StateFlow<List<LanguageRow>> = languageRepository.rows
+        .onEach {
+            // Rows re-emit when a download finishes, which is the moment the
+            // Bible can start being read in the new language.
+            languageRepository.syncTranslation()
+            _storageUsed.value = languageRepository.downloadedBytes()
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _storageUsed = MutableStateFlow(0L)
@@ -348,7 +355,10 @@ class HomeViewModel(
      * interface language means recreating the Activity, which only it can do.
      */
     fun selectLanguage(pack: LanguagePack, onRelaunch: () -> Unit) = viewModelScope.launch {
+        // The interface can switch immediately because its strings are bundled;
+        // the Bible is 8 MB and follows when it arrives.
         languageRepository.activate(pack)
+        languageRepository.download(pack)
         onRelaunch()
     }
 

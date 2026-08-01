@@ -5,10 +5,11 @@ import com.obey.app.data.settings.SettingsRepository
 import com.obey.app.data.verse.BibleTextSource
 import com.obey.app.launcher.AppLocale
 import kotlinx.coroutines.Dispatchers
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
 /** How a language appears in the picker. */
@@ -49,30 +50,56 @@ class LanguageRepository(
     private val settings: SettingsRepository,
 ) {
 
-    /** Codes currently downloading, keyed to progress. Not persisted. */
-    private val _downloads = MutableStateFlow<Map<String, PackState>>(emptyMap())
-    val downloads = _downloads.asStateFlow()
+    private val workManager = WorkManager.getInstance(context)
 
-    val rows: Flow<List<LanguageRow>> =
-        combine(settings.languageTag, _downloads) { activeTag, downloading ->
-            val installed = bible.installedTranslations().toSet()
-            catalogue.packs.map { pack ->
-                LanguageRow(
-                    pack = pack,
-                    state = downloading[pack.translationCode] ?: when {
-                        pack.isBundled || pack.translationCode in installed -> PackState.Installed
-                        pack.isDownloadable -> PackState.Available(pack.sizeBytes)
-                        else -> PackState.Unpublished
-                    },
-                    isActive = pack.languageTag == (activeTag ?: catalogue.english.languageTag),
-                )
-            }
+    /**
+     * Download state read from WorkManager rather than kept in memory.
+     *
+     * A download outlives the picker screen and even the process, so the only
+     * honest source for "is this downloading, and how far" is the job itself.
+     * Re-collecting also re-reads which files are on disk, so a pack that has
+     * just landed flips to Installed without anything having to poll.
+     */
+    val rows: Flow<List<LanguageRow>> = combine(
+        settings.languageTag,
+        workManager.getWorkInfosByTagFlow(LanguagePackWorker.TAG_LANGUAGE_PACK),
+    ) { activeTag, workInfos ->
+        val installed = bible.installedTranslations().toSet()
+        val jobs = workInfos.associateBy { info ->
+            info.progress.getString(LanguagePackWorker.KEY_CODE)
+                ?: info.outputData.getString(LanguagePackWorker.KEY_CODE)
+                ?: info.tags.firstOrNull { it.startsWith(LanguagePackWorker.CODE_TAG_PREFIX) }
+                    ?.removePrefix(LanguagePackWorker.CODE_TAG_PREFIX)
         }
 
-    fun setDownloadState(translationCode: String, state: PackState?) {
-        _downloads.value = _downloads.value.toMutableMap().apply {
-            if (state == null) remove(translationCode) else put(translationCode, state)
+        catalogue.packs.map { pack ->
+            val onDisk = pack.isBundled || pack.translationCode in installed
+            val job = jobs[pack.translationCode]
+
+            LanguageRow(
+                pack = pack,
+                state = when {
+                    onDisk -> PackState.Installed
+                    job != null && !job.state.isFinished -> PackState.Downloading(job.fraction())
+                    job?.state == WorkInfo.State.FAILED ->
+                        PackState.Failed(job.outputData.getString(LanguagePackWorker.KEY_REASON))
+
+                    pack.isDownloadable -> PackState.Available(pack.sizeBytes)
+                    else -> PackState.Unpublished
+                },
+                isActive = pack.languageTag == (activeTag ?: catalogue.english.languageTag),
+            )
         }
+    }
+        // installedTranslations() lists a directory; that must not happen on the
+        // main thread every time a download reports progress.
+        .flowOn(Dispatchers.IO)
+
+    /** Begin fetching [pack]'s Bible; joins an existing download if one is running. */
+    fun download(pack: LanguagePack) {
+        if (!pack.isDownloadable) return
+        if (bible.isInstalled(pack.translationCode)) return
+        LanguagePackWorker.enqueue(context, pack)
     }
 
     /**
@@ -93,12 +120,22 @@ class LanguageRepository(
         )
     }
 
-    /** Called once a download lands, to point scripture at the new pack. */
-    suspend fun onPackInstalled(pack: LanguagePack) = withContext(Dispatchers.IO) {
-        setDownloadState(pack.translationCode, null)
-        if (settings.languageTagOnce() == pack.languageTag) {
-            settings.setTranslation(pack.translationCode)
+    /**
+     * Make the Bible match the chosen language, if its pack is on disk.
+     *
+     * Idempotent and safe to call often: it is how a download that lands
+     * minutes later, or a pack deleted behind the app's back, both end up
+     * reflected without anyone having to fire an event at the right moment.
+     */
+    suspend fun syncTranslation() = withContext(Dispatchers.IO) {
+        val tag = settings.languageTagOnce() ?: return@withContext
+        val pack = catalogue.byLanguageTag(tag) ?: return@withContext
+        val wanted = if (pack.isBundled || bible.isInstalled(pack.translationCode)) {
+            pack.translationCode
+        } else {
+            BibleTextSource.DEFAULT_TRANSLATION
         }
+        if (settings.translationOnce() != wanted) settings.setTranslation(wanted)
     }
 
     /** Frees a language's disk space; English is never removable. */
@@ -119,4 +156,12 @@ class LanguageRepository(
             .filterNot { it == BibleTextSource.DEFAULT_TRANSLATION }
             .sumOf { bible.databaseFile(it).length() }
     }
+}
+
+/** Progress as 0f..1f, or null when the server never reported a length. */
+private fun WorkInfo.fraction(): Float? {
+    val bytes = progress.getLong(LanguagePackWorker.KEY_BYTES, 0L)
+    val total = progress.getLong(LanguagePackWorker.KEY_TOTAL, -1L)
+    if (total <= 0L || bytes <= 0L) return null
+    return (bytes.toFloat() / total).coerceIn(0f, 1f)
 }

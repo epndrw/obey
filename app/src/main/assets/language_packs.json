@@ -17,9 +17,9 @@
       "endonym": "Čeština",
       "translationName": "Bible kralická (1613)",
       "licence": "Public domain",
-      "url": null,
-      "sha256": null,
-      "sizeBytes": 0
+      "url": "https://github.com/epndrw/obey/releases/download/packs-v1/bible_BKR.db.gz",
+      "sha256": "754d78c2ea361a8a7e9a33e96ce5e83337c75f276ba57df8647288f2846d76c8",
+      "sizeBytes": 3769598
     },
     {
       "languageTag": "uk",
