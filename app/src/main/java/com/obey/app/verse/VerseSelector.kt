@@ -1,6 +1,7 @@
 package com.obey.app.verse
 
 import java.time.Instant
+import java.time.ZonedDateTime
 import java.time.ZoneId
 import kotlin.random.Random
 
@@ -173,7 +174,7 @@ class VerseSelector(
 
     /** Stable ordinal for the current rotation bucket. */
     fun bucketOrdinal(nowMillis: Long, rotation: RotationInterval): Long {
-        val time = Instant.ofEpochMilli(nowMillis).atZone(zone)
+        val time = effectiveTime(nowMillis)
         val bucketsPerDay = 24 / rotation.hours
         return time.toLocalDate().toEpochDay() * bucketsPerDay + (time.hour / rotation.hours)
     }
@@ -183,14 +184,37 @@ class VerseSelector(
      * bucket always yields the same verse.
      */
     private fun seedFor(nowMillis: Long, rotation: RotationInterval): Long {
-        val time = Instant.ofEpochMilli(nowMillis).atZone(zone)
+        val time = effectiveTime(nowMillis)
         val hourBucket = time.hour / rotation.hours
         return (time.year * 1_000L + time.dayOfYear) * 100L + hourBucket
+    }
+
+    /**
+     * The clock the rotation actually runs on: frozen overnight.
+     *
+     * Between midnight and [NIGHT_ENDS_HOUR] the verse holds at whatever was
+     * showing late the previous evening. On an hourly rotation the alternative
+     * is burning six verses while the phone sits face-down on a bedside table,
+     * which drains the cooldown pool and means nobody ever reads them.
+     *
+     * Applied to the seed as well as the ordinal: the repository compares
+     * ordinals to decide whether to record a new showing, so if the two used
+     * different clocks it would log a fresh verse every night without the
+     * screen ever changing.
+     */
+    private fun effectiveTime(nowMillis: Long): ZonedDateTime {
+        val time = Instant.ofEpochMilli(nowMillis).atZone(zone)
+        if (time.hour >= NIGHT_ENDS_HOUR) return time
+        return time.minusDays(1).withHour(LAST_EVENING_HOUR)
     }
 
     private companion object {
         const val MILLIS_PER_DAY = 24L * 60L * 60L * 1000L
         const val RELAXED_COOLDOWN_DAYS = 7
         const val FRESH_WINDOW = 0.20
+
+        /** Rotation resumes at 06:00 local time. */
+        const val NIGHT_ENDS_HOUR = 6
+        const val LAST_EVENING_HOUR = 23
     }
 }

@@ -23,7 +23,10 @@ import java.time.ZoneId
 class BucketStabilityTest {
 
     private val zone: ZoneId = ZoneId.of("UTC")
-    private val start = 1_767_225_600_000L // 2026-01-01T00:00:00Z
+    // 2026-01-01T09:00:00Z. Deliberately daytime: rotation is frozen between
+    // midnight and 06:00, so a fixture starting at midnight would test the
+    // night hold instead of the rotation window. NightHoldTest covers that.
+    private val start = 1_767_225_600_000L + 9 * 3_600_000L
     private val hour = 3_600_000L
 
     private val corpus: List<CorpusVerse> by lazy {

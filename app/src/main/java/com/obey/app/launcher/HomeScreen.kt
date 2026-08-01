@@ -45,6 +45,13 @@ import java.util.Locale
 
 private val EDGE_MARGIN = 26.dp
 
+/** Nudges the whole surface right, and lifts it, as a share of the screen. */
+private const val SHIFT_RIGHT_FRACTION = 0.05f
+private const val LIFT_UP_FRACTION = 0.05f
+
+/** Gap above the clock before the lift is subtracted. */
+private val TOP_SPACE = 48.dp
+
 /** Six fixed positions, so the layout never reflows as apps are added. */
 const val APP_SLOT_COUNT = 6
 
@@ -103,6 +110,12 @@ fun IdleHome(
         )
     }
 
+    // Proportional rather than a fixed dp so the shift looks the same on a
+    // small phone and a tablet.
+    val configuration = LocalConfiguration.current
+    val shiftRight = configuration.screenWidthDp.dp * SHIFT_RIGHT_FRACTION
+    val liftUp = configuration.screenHeightDp.dp * LIFT_UP_FRACTION
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -119,9 +132,12 @@ fun IdleHome(
                 onClick = {},
                 onLongClick = onOpenSettings,
             )
-            .padding(horizontal = EDGE_MARGIN),
+            // Everything on this screen is left-aligned to one edge, so
+            // widening that one margin moves the lot without disturbing the
+            // alignment between them.
+            .padding(start = EDGE_MARGIN + shiftRight, end = EDGE_MARGIN),
     ) {
-        Spacer(Modifier.height(48.dp))
+        Spacer(Modifier.height((TOP_SPACE - liftUp).coerceAtLeast(0.dp)))
 
         ClockBlock(
             now = now,

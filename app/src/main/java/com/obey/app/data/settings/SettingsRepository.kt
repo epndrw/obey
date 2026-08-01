@@ -28,8 +28,15 @@ class SettingsRepository(context: Context) {
     private val store = context.applicationContext.dataStore
 
     /** When exactly one app matches a search, launch it without a tap. */
+    /**
+     * Open an app the moment it is the only thing left matching.
+     *
+     * On by default: typing "sp" until only Spotify remains and then having to
+     * tap it is a wasted step, and the matcher is strict enough that one result
+     * really does mean one intention.
+     */
     val autoLaunchSingleResult: Flow<Boolean> =
-        store.data.map { it[KEY_AUTO_LAUNCH] ?: false }
+        store.data.map { it[KEY_AUTO_LAUNCH] ?: true }
 
     /**
      * Double-tap the home screen to lock the device. OFF by default because it

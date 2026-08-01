@@ -130,7 +130,8 @@ class HomeViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val autoLaunchSingleResult: StateFlow<Boolean> = settingsRepository.autoLaunchSingleResult
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+        // Matches the stored default, so the first frame does not behave as off.
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     val doubleTapToLock: StateFlow<Boolean> = settingsRepository.doubleTapToLock
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
@@ -297,6 +298,17 @@ class HomeViewModel(
     fun openLanguage() { _mode.value = HomeMode.Language }
 
     fun openCommunity() { _mode.value = HomeMode.Community }
+
+    /**
+     * Replace the app occupying a home slot.
+     *
+     * Reuses the empty-slot picker, targeted at the slot this app already sits
+     * in, so choosing a replacement drops it straight into the same position.
+     */
+    fun changeSlotOf(app: AppItem) {
+        _sheetTarget.value = null
+        openSlotPicker(app.favouriteOrder)
+    }
 
     fun openSlotPicker(slotIndex: Int) {
         _query.value = ""

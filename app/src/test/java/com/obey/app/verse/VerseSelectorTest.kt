@@ -97,7 +97,9 @@ class VerseSelectorTest {
         )
 
         val draws = run(settings, DRAWS, SIMULATED_DAYS)
-        assertTrue("expected a substantial number of draws, got ${draws.size}", draws.size >= 400)
+        // Rotation is frozen 00:00-06:00, so a quarter of each day's hours no
+        // longer opens a new bucket and the sampled draws thin out accordingly.
+        assertTrue("expected a substantial number of draws, got ${draws.size}", draws.size >= 350)
 
         val cooldownMillis = settings.cooldown.days * MILLIS_PER_DAY
         val lastSeen = mutableMapOf<String, Long>()

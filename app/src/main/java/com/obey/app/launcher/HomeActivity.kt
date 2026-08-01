@@ -352,6 +352,7 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int, settingsRequest:
         AppActionsSheet(
             app = target,
             onDismiss = viewModel::dismissActions,
+            onChange = { viewModel.changeSlotOf(target) },
             onRename = { viewModel.rename(target, it) },
             onHide = { viewModel.setHidden(target, it) },
             onFavourite = { viewModel.setFavourite(target, it) },
@@ -388,8 +389,11 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int, settingsRequest:
                     // Left opens the camera, right opens the dialler.
                     HomeGesture.SwipeLeft -> LauncherIntents.openCamera(context)
                     HomeGesture.SwipeRight -> LauncherIntents.openDialer(context)
+                    // Both vertical swipes reach the same surface. It lists
+                    // every app when the query is empty, so it is a superset of
+                    // the old plain drawer, and the keyboard is already up.
                     HomeGesture.SwipeDown -> viewModel.openSearch()
-                    HomeGesture.SwipeUp -> viewModel.openDrawer()
+                    HomeGesture.SwipeUp -> viewModel.openSearch()
                     HomeGesture.DoubleTap -> {
                         if (doubleTapToLock && !ScreenLock.lockNow(context)) {
                             Toast.makeText(

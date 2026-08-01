@@ -128,9 +128,19 @@ def build(source_path, code, out_path, licence=None, localised_book_names=False)
 
     verse_rows = []
     total_chapters = 0
+    total_books = 0
 
     for book in payload["books"]:
+        # Some translations ship a wider canon than the 66 Protestant books --
+        # the Russian Synodal carries the deuterocanon and numbers books up to
+        # 82, and one entry has no number at all. The curated verse corpus only
+        # ever references the 66, and mixing canons would shift book numbering
+        # for everything downstream, so anything outside that range is skipped.
+        if book.get("nr") is None:
+            continue
         number = int(book["nr"])
+        if not 1 <= number <= len(BOOKS):
+            continue
         osis, canonical_name, testament = BOOKS[number - 1]
         book_name = canonical_name
         if localised_book_names:
@@ -143,6 +153,7 @@ def build(source_path, code, out_path, licence=None, localised_book_names=False)
             "VALUES (?,?,?,?,?)",
             (translation_id, number, osis, book_name, testament),
         )
+        total_books += 1
         book_id = db.execute(
             "SELECT id FROM books WHERE translation_id=? AND number=?",
             (translation_id, number),
@@ -174,7 +185,9 @@ def build(source_path, code, out_path, licence=None, localised_book_names=False)
     db.commit()
     db.close()
 
-    return len(payload["books"]), total_chapters, len(verse_rows)
+    # Count what was actually written, not what the source offered: a wider
+    # canon is filtered above, so the two differ.
+    return total_books, total_chapters, len(verse_rows)
 
 
 def main():

@@ -37,6 +37,7 @@ import com.obey.app.theme.AppListItemStyle
 fun AppActionsSheet(
     app: AppItem,
     onDismiss: () -> Unit,
+    onChange: () -> Unit,
     onRename: (String?) -> Unit,
     onHide: (Boolean) -> Unit,
     onFavourite: (Boolean) -> Unit,
@@ -65,6 +66,10 @@ fun AppActionsSheet(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
             )
+
+            // First, because swapping what sits in a slot is the commonest
+            // reason to long-press a home entry at all.
+            if (app.isFavourite) SheetAction(R.string.action_change, onChange)
 
             SheetAction(R.string.action_rename) { renaming = true }
 
