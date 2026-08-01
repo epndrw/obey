@@ -14,11 +14,20 @@ Each image ships at two widths: `<slug>_1080.jpg` and `<slug>_1440.jpg`.
 
 | File | Author | Licence | Source |
 | --- | --- | --- | --- |
-| `cascade_de_glandieu_octobre_2019_1` | Benoît Prieur | CC0 | https://commons.wikimedia.org/wiki/File:Cascade_de_Glandieu,_octobre_2019_(1).jpg |
-| `cascade_de_la_pissarde` | Wisi eu | CC0 | https://commons.wikimedia.org/wiki/File:Cascade_de_la_Pissarde.jpg |
-| `secret_caverns_waterfall_june_2024` | FossilDS | CC0 | https://commons.wikimedia.org/wiki/File:Secret_Caverns_Waterfall-_June_2024.jpg |
-| `waterfall_met_dp167062` | John Henry Twachtman | CC0 | https://commons.wikimedia.org/wiki/File:Waterfall_MET_DP167062.jpg |
-| `waterfall_slowmotion_manmade` | Jdubphotography | CC0 | https://commons.wikimedia.org/wiki/File:Waterfall_slowmotion_manmade.jpg |
+| `night_sky_baiersdorf_flickr_markus_spiske` | Markus Spiske from Forchheim, Bavaria Upper Franconia | CC0 | https://commons.wikimedia.org/wiki/File:Night_Sky_@_Baiersdorf_-_Flickr_-_markus_spiske.jpg |
+| `night_sky_erlangen_b_chenbach_am_europakanal_fli` | Markus Spiske from Forchheim, Bavaria Upper Franconia | CC0 | https://commons.wikimedia.org/wiki/File:Night_Sky_@_Erlangen_-_B%C3%BCchenbach_-_Am_Europakanal_-_Flickr_-_markus_spiske.jpg |
+| `stars_and_milky_way_over_byfjorden_3` | W.carter | CC0 | https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_over_%C3%85byfjorden_3.jpg |
+| `stars_and_milky_way_over_byfjorden_4` | W.carter | CC0 | https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_over_%C3%85byfjorden_4.jpg |
+| `stars_and_milky_way_over_byfjorden_5` | W.carter | CC0 | https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_over_%C3%85byfjorden_5.jpg |
+| `stars_and_milky_way_over_byfjorden_6` | W.carter | CC0 | https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_over_%C3%85byfjorden_6.jpg |
+| `stars_and_milky_way_over_byfjorden_7` | W.carter | CC0 | https://commons.wikimedia.org/wiki/File:Stars_and_Milky_Way_over_%C3%85byfjorden_7.jpg |
+| `stars_and_moonrise_over_lysekil` | W.carter | CC0 | https://commons.wikimedia.org/wiki/File:Stars_and_moonrise_over_Lysekil.jpg |
+| `stars_in_the_night_sky` | Wrenalicious | CC0 | https://commons.wikimedia.org/wiki/File:Stars_in_the_Night_Sky.jpg |
+| `stars_over_north_st_ngehuvud` | W.carter | CC0 | https://commons.wikimedia.org/wiki/File:Stars_over_north_St%C3%A5ngehuvud.jpg |
+| `sunset_and_stars_over_st_ngehuvud` | W.carter | CC0 | https://commons.wikimedia.org/wiki/File:Sunset_and_stars_over_St%C3%A5ngehuvud.jpg |
+| `arshad_backup_3640` | Mrwick2299 | CC0 | https://commons.wikimedia.org/wiki/File:Arshad_Backup_3640.jpg |
+| `looking_up_into_a_dense_green_forest_canopy` | Krishna k. sahh | CC0 | https://commons.wikimedia.org/wiki/File:Looking_up_into_a_dense_green_forest_canopy.jpg |
+| `unpaved_forest_path_with_stone_steps_and_dense_v` | Krishna k. sahh | CC0 | https://commons.wikimedia.org/wiki/File:Unpaved_forest_path_with_stone_steps_and_dense_vegetation.jpg |
 
 ## nature_illustrated
 
@@ -29,6 +38,15 @@ Each image ships at two widths: `<slug>_1080.jpg` and `<slug>_1440.jpg`.
 | `arbres_d_ornement_1_ornamental_trees_in_colour_p` | EN NOIR &amp; BLANC | CC0 | https://commons.wikimedia.org/wiki/File:Arbres_d%27ornement-1_-_ornamental_trees_in_colour-_Public_domain_book_illustration_(visual_explanation,_informative_drawing,_plate)_from_Larousse_du_XX%C3%A8me_si%C3%A8cle_1932.jpg |
 | `arbres_d_ornement_2_ornamental_trees_in_colour_p` | EN NOIR &amp; BLANC | CC0 | https://commons.wikimedia.org/wiki/File:Arbres_d%27ornement-2_-_ornamental_trees_in_colour_-_Public_domain_book_illustration_(visual_explanation,_informative_drawing,_plate)_from_Larousse_du_XX%C3%A8me_si%C3%A8cle_1932.jpg |
 | `plante_planche_plants_botanical_illustrations_pu` | EN NOIR &amp; BLANC | CC0 | https://commons.wikimedia.org/wiki/File:Plante_planche_-_Plants,_botanical_illustrations_-_Public_domain_illustration_from_Larousse_du_XX%C3%A8me_si%C3%A8cle_1932.jpg |
+| `plantes_m_dicinales_planche_1_medicinal_plants_m` | EN NOIR &amp; BLANC | CC0 | https://commons.wikimedia.org/wiki/File:Plantes_m%C3%A9dicinales_planche_1_-_Medicinal_plants,_medical_herbs,_botanical_illustrations,_plate_1_-_Public_domain_illustration_from_Larousse_du_XX%C3%A8me_si%C3%A8cle_1932.jpg |
+| `plantes_m_dicinales_planche_2_medicinal_plants_m` | EN NOIR &amp; BLANC | CC0 | https://commons.wikimedia.org/wiki/File:Plantes_m%C3%A9dicinales_planche_2_-_Medicinal_plants,_medical_herbs,_botanical_illustrations,_plate_2_-_Public_domain_illustration_from_Larousse_du_XX%C3%A8me_si%C3%A8cle_1932.jpg |
+| `thunbergia_bicolor_botanical_illustration` | Fiverr: @meow777 | CC0 | https://commons.wikimedia.org/wiki/File:Thunbergia_bicolor_botanical_illustration.jpg |
+| `vigne_vines_grape_plant_book_illustration_encycl` | EN NOIR &amp; BLANC | CC0 | https://commons.wikimedia.org/wiki/File:Vigne._Vines,_grape_plant._Book_illustration_(encyclopedia_plate,_line_art)_Larousse_du_XX%C3%A8me_si%C3%A8cle_1932.png |
+| `gankir_yoru_no_ame_night_rain_at_gankir_met_dp14` | Utagawa Yoshitora | CC0 | https://commons.wikimedia.org/wiki/File:Gankir%C5%8D_yoru_no_ame-Night_Rain_at_Gankir%C5%8D_MET_DP143305.jpg |
+| `met_dp141281` | Kitagawa Utamaro | CC0 | https://commons.wikimedia.org/wiki/File:MET_DP141281.jpg |
+| `kabuki_actor_ichikawa_danj_r_v_as_sakata_kintoki` | Katsukawa Shunshō | CC0 | https://commons.wikimedia.org/wiki/File:%E4%BA%94%E4%BB%A3%E7%9B%AE%E5%B8%82%E5%B7%9D%E5%9B%A3%E5%8D%81%E9%83%8E-Kabuki_Actor_Ichikawa_Danj%C5%ABr%C5%8D_V_as_Sakata_Kintoki_in_the_Play_Raik%C5%8D%E2%80%99s_Four_Intrepid_Retainers_in_the_Costume_of_the_Night_Watch_(Shitenn%C5%8D_tonoi_no_kisewata)_MET_DP132786.jpg |
+| `the_seventh_hour_of_the_night_met_dp135609` | Kitagawa Utamaro | CC0 | https://commons.wikimedia.org/wiki/File:%E5%90%89%E5%8E%9F%E6%99%82%E8%A8%88_%E5%A4%9C%E3%81%AE%E4%B8%83%E3%81%A4-The_Seventh_Hour_of_the_Night_MET_DP135609.jpg |
+| `ch_teau_frontenac_in_quebec_city_canada_colorful` | Wilfredor | CC0 | https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_Frontenac_in_Quebec_city,_Canada_colorfull.jpg |
 
 ## Rejected during fetch
 
@@ -36,22 +54,41 @@ Kept for auditability: these were considered and refused.
 
 | File | Reason |
 | --- | --- |
-| File:Andharban Jungle Waterfall Pune.jpg | too small (1204px wide) |
-| File:Cascade de Bras Rouge 2024.jpg | too wide (aspect 1.50) |
-| File:Cascade de Glandieu, octobre 2019, drone (2).JPG | too wide (aspect 1.07) |
-| File:Hongjecheon Artificial Waterfall 2023-10-31.jpg | too wide (aspect 1.33) |
-| File:Kheda Waterfall, Hamirpur, Himachal Pradesh.jpg | too small (720px wide) |
-| File:Peaceful waterfall (Unsplash).jpg | too wide (aspect 1.50) |
-| File:Rangamati Shuvolong Waterfall natural Bangladesh.jpg | too wide (aspect 1.33) |
-| File:Raven's Crag Waterfall (1).jpg | not tall enough (1080px) |
-| File:Raven's Crag Waterfall (2).jpg | too small (1080px wide) |
-| File:Raven's Crag Waterfall (3).jpg | not tall enough (1078px) |
-| File:Waterfall at Rouken Glen, Autumn.jpg | too wide (aspect 1.33) |
-| File:Waterfall in Huascarán National Park - Peru.webm | unsupported mime video/webm |
-| File:Waterfall in Kerala.jpg | too small (1200px wide) |
-| File:Waterfall in forest.jpg | too wide (aspect 1.55) |
-| File:Waterfall on Araroa River.jpg | too wide (aspect 1.33) |
-| File:Waterfall on a green cliff (Unsplash).jpg | too wide (aspect 1.50) |
+| File:Cévennes France night sky with stars 01.jpg | too wide (aspect 1.33) |
+| File:Cévennes France night sky with stars 02.jpg | too wide (aspect 1.33) |
+| File:Cévennes France night sky with stars 03.jpg | too wide (aspect 1.33) |
+| File:Great Square of Pegasus.jpg | too small (1280px wide) |
+| File:Moving stars above Fryeburg (Unsplash).jpg | too wide (aspect 1.50) |
+| File:Night Sky Stars Silverthorne (Unsplash).jpg | too wide (aspect 1.50) |
+| File:Rock Art under night sky.jpg | too wide (aspect 1.50) |
+| File:Stars Dark Blue Night (Unsplash).jpg | too wide (aspect 1.50) |
+| File:Stars and Milky Way over Åbyfjorden 1.jpg | too wide (aspect 1.50) |
+| File:Stars and Milky Way over Åbyfjorden 2.jpg | too wide (aspect 1.50) |
+| File:Stars and Milky Way over Åbyfjorden 8.jpg | too wide (aspect 1.78) |
+| File:Stars and Milky Way over Åbyfjorden 9.jpg | too wide (aspect 1.50) |
+| File:Stars in the night sky (Unsplash).jpg | too wide (aspect 1.50) |
+| File:Stars in the sky (Unsplash).jpg | too wide (aspect 1.39) |
+| File:Autumn forest on a slope (Unsplash).jpg | too wide (aspect 1.70) |
+| File:Dark-forest-combo-6.jpg | too wide (aspect 1.50) |
+| File:Dark ^ Cold Winter Way - Flickr - T.Zapfen.jpg | too wide (aspect 1.50) |
+| File:Dark branches at dusk (Unsplash).jpg | too wide (aspect 1.50) |
+| File:Dark forest canopy (Unsplash).jpg | too wide (aspect 1.50) |
+| File:Georges Auriol - Trembling Woods - 1995.224 - Cleveland Museum of Art.tif | unsupported mime image/tiff |
+| File:Gustave Le Gray - Pathway in the Forest of Fontainbleau - 1988.64 - Cleveland Museum of Art.jpg | too wide (aspect 1.38) |
+| File:Gustave Le Gray - Pathway in the Forest of Fontainbleau - 1988.64 - Cleveland Museum of Art.tif | unsupported mime image/tiff |
+| File:Image from page 299 of "Fifth report of the United States Entomological Commission, being a revised and enlarged edition of Bulletin no. 7, on insects injurious to forest and shade trees" (1890) (14777223252).jpg | too small (432px wide) |
+| File:Liwa 2017.jpg | too wide (aspect 1.33) |
+| File:Mm37a 0907 Forest (73448985).jpeg | not tall enough (1570px) |
+| File:Moss-covered decaying log on a forest floor.jpg | too wide (aspect 1.33) |
+| File:Poplar forest outside.jpg | too wide (aspect 1.33) |
+| File:Road bend in a dark forest (Unsplash).jpg | too wide (aspect 1.50) |
+| File:ShamanicFreedomRadio Episode 2- Epping Forest. (IA ShamanicfreedomradioEpisode2EppingForest).mp3 | unsupported mime audio/mpeg |
+| File:Spotlights in forest (Unsplash).jpg | too wide (aspect 1.50) |
+| File:Sunlit ravine and decaying logs in Shivapuri forest.png | not tall enough (1080px) |
+| File:The cause of prostitution, in the form of a botanical study of the fine old "family tree".pdf | unsupported mime application/pdf |
+| File:The dark tree silhouettes.jpg | too wide (aspect 1.50) |
+| File:Tropical palm trees (Unsplash).jpg | too wide (aspect 1.51) |
+| File:Unpaved clearing trail through a dense broadleaf forest.png | not tall enough (1080px) |
 | File:Acacia baileyana (Cootamundra wattle) by Rosa Fiveash.jpg | too small (771px wide) |
 | File:Araucaria angustifolia masked from Our Earth and its Story.png | too small (647px wide) |
 | File:Asteraceae disc floret.svg | unsupported mime image/svg+xml |
@@ -65,3 +102,15 @@ Kept for auditability: these were considered and refused.
 | File:Naturalis Biodiversity Center - L.0939703 - Vreugdenhil, J. - Iris pseudacorus - Artwork - clean.jpg | too small (1070px wide) |
 | File:Phyllanthus fluitans illustration by R. C. (Robert Chodat).jpg | too small (522px wide) |
 | File:Plant by Rosa Fiveash.jpg | too small (753px wide) |
+| File:The illustrations of U Thambal (ꯎ ꯊꯝꯕꯥꯜ) plant and Thambal (ꯊꯝꯕꯥꯜ) plant, two of the plants which are of high cultural importance to Meitei civilization (Kangleipak).jpg | not tall enough (960px) |
+| File:Twinflower by Rosa Fiveash.jpg | too small (766px wide) |
+| File:Viburnum lentago by Rosa Fiveash.jpg | too small (233px wide) |
+| File:Chōbunsai Eishi - The Courtesan Kisagata of Ohishiya Strolling at Night with Two Shinzo and a - 1930.222 - Cleveland Museum of Art.tif | unsupported mime image/tiff |
+| File:Gaikokujin yoru benkyo no zu-Foreigners Studying at Night MET DP148010.jpg | too small (1200px wide) |
+| File:Japan, Edo Period - Night Rain on the Karasaki Pine (from the series Eight Views of Omi Provinc - 1916.942 - Cleveland Museum of Art.tif | unsupported mime image/tiff |
+| File:Japan, Edo Period - Night Scene, Street of Theatres - 1940.1024 - Cleveland Museum of Art.tif | unsupported mime image/tiff |
+| File:Kagurazaka Street at Night after Rain, from the Series "Twelve Scenes of Tokyo". Hiroshi Yoshida.jpg | too small (950px wide) |
+| File:Kawanabe Kyosai - Full Moon with Crow on Plum Branch - 1930.203 - Cleveland Museum of Art.tif | unsupported mime image/tiff |
+| File:Kitagawa Utamaro - Net Fishing at Night on the Sumida River - 1916.1116 - Cleveland Museum of Art.jpg | not tall enough (1768px) |
+| File:Kitagawa Utamaro - Net Fishing at Night on the Sumida River - 1916.1116 - Cleveland Museum of Art.tif | unsupported mime image/tiff |
+| File:MET DP144636.jpg | too small (722px wide) |

@@ -29,7 +29,12 @@ class BundledBackgroundsTest {
             ?: error("backgrounds not found from ${File(".").absolutePath}")
     }
 
-    private val families = listOf("nature_photo", "nature_illustrated")
+    /**
+     * nature_illustrated is deliberately absent: every public-domain botanical
+     * plate and woodblock print is on white paper and measured 0.54-1.00, far
+     * above the dark-background bar, so the family ships empty.
+     */
+    private val families = listOf("nature_photo")
 
     private fun imagesIn(family: String): List<File> =
         File(backgroundsDir, family).listFiles { f: File -> f.name.endsWith("_1080.jpg") }
@@ -148,6 +153,22 @@ class BundledBackgroundsTest {
         }.filterNot { slug -> text.contains(slug) }
 
         assertTrue("not listed in LICENSES.md: $undocumented", undocumented.isEmpty())
+    }
+
+    @Test
+    fun `every bundled image is genuinely dark`() {
+        // Bright backgrounds force near-black text over a busy midtone and glare
+        // at night; the whole UI now takes one tone from the background, so a
+        // bright image would make the app list unreadable.
+        for (family in families) {
+            for (image in imagesIn(family)) {
+                val sample = sample(image, NormalisedRect(0f, 0f, 1f, 1f))
+                assertTrue(
+                    "${image.name} is too bright (mean ${"%.3f".format(sample.mean)})",
+                    sample.mean <= 0.30,
+                )
+            }
+        }
     }
 
     @Test

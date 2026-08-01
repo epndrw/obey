@@ -18,6 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -28,6 +31,7 @@ import com.obey.app.data.apps.AppItem
 import com.obey.app.data.verse.DisplayVerse
 import com.obey.app.data.weather.Temperature
 import com.obey.app.theme.legibility.LegibilityPlan
+import com.obey.app.theme.legibility.TextTone
 import com.obey.app.verse.VerseBlock
 import com.obey.app.theme.AppListItemStyle
 import com.obey.app.theme.OverlayLineStyle
@@ -67,6 +71,24 @@ fun IdleHome(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // The SAME tone decision the verse uses, applied to the whole surface.
+    // Previously only the verse respected it, so app names stayed near-black
+    // over a dark photo and became unreadable -- which is exactly what happened
+    // on device. One background, one tone, everything on top agrees.
+    val uiTint = if (legibility.tone == TextTone.DARK) {
+        Color(0xFF0A0A0A)
+    } else {
+        Color.White
+    }
+    // A matching shadow so text survives a busy image even where the scrim
+    // does not reach, i.e. the app list and the status line.
+    val uiShadow = Shadow(
+        color = (if (legibility.tone == TextTone.DARK) Color.White else Color.Black)
+            .copy(alpha = 0.6f),
+        offset = Offset(0f, 2f),
+        blurRadius = 12f,
+    )
+
     Column(modifier = modifier.fillMaxSize()) {
         Box(
             modifier = Modifier
@@ -82,12 +104,14 @@ fun IdleHome(
                 .padding(horizontal = HORIZONTAL_MARGIN),
             contentAlignment = Alignment.Center,
         ) {
-            DayWordmark(now = now)
-            StatusLine(now = now, temperature = temperature)
+            DayWordmark(now = now, tint = uiTint)
+            StatusLine(now = now, temperature = temperature, tint = uiTint)
         }
 
         FavouritesColumn(
             favourites = favourites,
+            tint = uiTint,
+            shadow = uiShadow,
             onAppClick = onAppClick,
             onAppLongClick = onAppLongClick,
             modifier = Modifier
@@ -121,7 +145,7 @@ private fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
 
 /** The oversized, ultra-thin day-of-week mark, e.g. "MON". */
 @Composable
-private fun DayWordmark(now: LocalDateTime, modifier: Modifier = Modifier) {
+private fun DayWordmark(now: LocalDateTime, tint: Color, modifier: Modifier = Modifier) {
     val locale = currentLocale()
     val day = now.dayOfWeek
         .getDisplayName(JavaTextStyle.SHORT, locale)
@@ -136,7 +160,7 @@ private fun DayWordmark(now: LocalDateTime, modifier: Modifier = Modifier) {
         // lands directly on a letterform and neither reads. Dropping the
         // wordmark to a watermark keeps it the centrepiece by sheer scale while
         // letting 13sp text sit cleanly on top, in every locale.
-        color = MaterialTheme.colorScheme.onBackground.copy(alpha = WORDMARK_ALPHA),
+        color = tint.copy(alpha = WORDMARK_ALPHA),
         maxLines = 1,
         modifier = modifier,
     )
@@ -153,12 +177,13 @@ private fun DayWordmark(now: LocalDateTime, modifier: Modifier = Modifier) {
 private fun StatusLine(
     now: LocalDateTime,
     temperature: Temperature?,
+    tint: Color,
     modifier: Modifier = Modifier,
 ) {
     val locale = currentLocale()
     val time = now.format(DateTimeFormatter.ofPattern("HH:mm", locale))
     val date = now.format(DateTimeFormatter.ofPattern("d MMM", locale)).uppercase(locale)
-    val onBackground = MaterialTheme.colorScheme.onBackground
+    val onBackground = tint
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -195,6 +220,8 @@ private fun StatusLine(
 @Composable
 private fun FavouritesColumn(
     favourites: List<AppItem>,
+    tint: Color,
+    shadow: Shadow,
     onAppClick: (AppItem) -> Unit,
     onAppLongClick: (AppItem) -> Unit,
     modifier: Modifier = Modifier,
@@ -204,7 +231,7 @@ private fun FavouritesColumn(
             Text(
                 text = stringResource(R.string.home_no_favourites),
                 style = AppListItemStyle,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f),
+                color = tint.copy(alpha = 0.55f),
             )
             return@Column
         }
@@ -212,6 +239,8 @@ private fun FavouritesColumn(
         favourites.forEach { app ->
             AppRow(
                 app = app,
+                tint = tint,
+                shadow = shadow,
                 onClick = { onAppClick(app) },
                 onLongClick = { onAppLongClick(app) },
             )
@@ -227,6 +256,8 @@ fun AppRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
+    shadow: Shadow? = null,
 ) {
     Box(
         modifier = modifier
@@ -237,8 +268,12 @@ fun AppRow(
     ) {
         Text(
             text = app.displayLabel,
-            style = AppListItemStyle,
-            color = MaterialTheme.colorScheme.onBackground,
+            style = AppListItemStyle.copy(shadow = shadow),
+            color = if (tint == Color.Unspecified) {
+                MaterialTheme.colorScheme.onBackground
+            } else {
+                tint
+            },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

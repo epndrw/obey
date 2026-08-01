@@ -79,16 +79,15 @@ sealed interface BackgroundSource {
 /** The bundled procedural compositions for MINIMAL_GRAPHIC. */
 object MinimalGraphics {
     val ALL: List<BackgroundSource.Gradient> = listOf(
-        BackgroundSource.Gradient("dawn", Color(0xFFF6E7D8), Color(0xFFE8C4A0)),
-        BackgroundSource.Gradient("paper", Color(0xFFFFFFFF), Color(0xFFEDEAE4)),
-        BackgroundSource.Gradient("slate", Color(0xFF2B3038), Color(0xFF12151A)),
+        // All dark on purpose. A bright gradient has the same problem as a
+        // bright photo: the UI has to fall back to near-black text, which then
+        // has to survive a busy midtone, and it glares at night.
         BackgroundSource.Gradient("ink", Color(0xFF14161A), Color(0xFF000000)),
-        BackgroundSource.Gradient("mist", Color(0xFFDCE3E8), Color(0xFFB6C2CC)),
-        BackgroundSource.Gradient("clay", Color(0xFFE4D3C4), Color(0xFFC2A387)),
-        BackgroundSource.Gradient("moss", Color(0xFFD8DFD2), Color(0xFF9AAA90)),
-        BackgroundSource.Gradient("dusk", Color(0xFF4A4658), Color(0xFF1E1C28)),
-        BackgroundSource.Gradient("sand", Color(0xFFF2EADF), Color(0xFFD9C9B4)),
-        BackgroundSource.Gradient("deep", Color(0xFF1B2A33), Color(0xFF0A1218)),
+        BackgroundSource.Gradient("slate", Color(0xFF2B3038), Color(0xFF0D1014)),
+        BackgroundSource.Gradient("dusk", Color(0xFF3A3648), Color(0xFF14121C)),
+        BackgroundSource.Gradient("deep", Color(0xFF1B2A33), Color(0xFF070C10)),
+        BackgroundSource.Gradient("moss", Color(0xFF1E2A22), Color(0xFF080D0A)),
+        BackgroundSource.Gradient("ember", Color(0xFF2E1F1A), Color(0xFF0C0705)),
     )
 }
 

@@ -30,6 +30,7 @@ fun AppearanceScreen(
     family: ThemeFamily,
     mode: BackgroundMode,
     availableSlugs: List<String>,
+    availableSlugsFor: (ThemeFamily) -> List<String>,
     fixedSlug: String?,
     grayscale: Boolean,
     contrastRatio: Double,
@@ -56,7 +57,15 @@ fun AppearanceScreen(
         )
 
         Heading(stringResource(R.string.appearance_family))
-        ThemeFamily.entries.forEach { candidate ->
+        // A family with no bundled images would silently fall back to PURE and
+        // look broken, so it is not offered at all. nature_illustrated is empty
+        // today: public-domain botanical plates are printed on white paper and
+        // none of them pass the dark-background bar.
+        ThemeFamily.entries.filter { candidate ->
+            candidate == ThemeFamily.PURE ||
+                candidate == ThemeFamily.MINIMAL_GRAPHIC ||
+                availableSlugsFor(candidate).isNotEmpty()
+        }.forEach { candidate ->
             OptionRow(
                 label = stringResource(familyLabel(candidate)),
                 selected = candidate == family,

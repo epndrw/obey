@@ -51,5 +51,15 @@ procedurally as gradients in `MinimalGraphics`, so they are resolution
 independent, cost no bytes, and raise no licence question.
 
 ## Fonts
-None bundled yet. The intended geometric sans (Outfit / Space Grotesk) is SIL
-Open Font License, which permits bundling.
+
+### Inter
+- **Asset:** `app/src/main/res/font/inter.ttf` (variable, ~856 KB)
+- **Licence:** SIL Open Font License 1.1 — permits bundling and redistribution
+  inside an application.
+- **Copyright:** 2020 The Inter Project Authors (https://github.com/rsms/inter)
+- **Source of this copy:** Google Fonts,
+  `https://github.com/google/fonts/raw/main/ofl/inter/Inter[opsz,wght].ttf`,
+  retrieved 2026-08-01.
+- **Why the variable cut:** one file covers every weight used (200 for the
+  wordmark through 700 for the app list). Shipping four static cuts would be
+  larger for no benefit. Variable-font axes require API 26, which is our minSdk.

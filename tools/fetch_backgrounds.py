@@ -43,24 +43,28 @@ ACCEPTED_EXACT = {"cc0", "cc-zero"}
 ACCEPTED_PREFIXES = ("pd", "public")
 
 FAMILIES = {
-    # Subjects that are naturally vertical, so the source is portrait and the
-    # crop to a phone screen keeps most of the original pixels.
+    # Subjects that are naturally vertical AND naturally dark, so the source is
+    # portrait and the finished screen is calm rather than glaring. Bright
+    # daylight scenes are filtered out again after download by measured
+    # luminance -- see tools/filter_dark_backgrounds.py.
     "nature_photo": [
-        "incategory:CC-Zero waterfall",
-        "incategory:CC-Zero forest tree trunk vertical",
-        "incategory:CC-Zero canyon cliff wall",
-        "incategory:CC-Zero mountain peak vertical",
-        "incategory:CC-Zero clouds sky vertical",
-        "incategory:CC-Zero rock formation tall",
+        "incategory:CC-Zero night sky stars",
+        "incategory:CC-Zero forest dark trees",
+        "incategory:CC-Zero cave interior",
+        "incategory:CC-Zero canyon shadow wall",
+        "incategory:CC-Zero rock texture dark",
+        "incategory:CC-Zero storm clouds dark",
+        "incategory:CC-Zero waterfall shade",
+        "incategory:CC-Zero mountain dusk silhouette",
         "incategory:CC-Zero tree bark texture",
-        "incategory:CC-Zero waves water vertical",
+        "incategory:CC-Zero basalt columns",
     ],
     "nature_illustrated": [
         "incategory:CC-Zero botanical illustration plant",
-        "incategory:CC-Zero woodblock print landscape",
-        "incategory:CC-Zero herbarium drawing flower",
+        "incategory:CC-Zero woodblock print night",
         "incategory:CC-Zero engraving tree nature",
         "incategory:CC-Zero japanese print mountain",
+        "incategory:CC-Zero herbarium drawing flower",
         "incategory:CC-Zero bird illustration plate",
     ],
 }

@@ -423,6 +423,7 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int) {
             family = themeFamily,
             mode = backgroundMode,
             availableSlugs = viewModel.availableBackgrounds(themeFamily),
+            availableSlugsFor = viewModel::availableBackgrounds,
             fixedSlug = fixedSlug,
             grayscale = grayscale,
             contrastRatio = legibility.contrastRatio,

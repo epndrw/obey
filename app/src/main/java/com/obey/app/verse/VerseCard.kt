@@ -28,6 +28,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.obey.app.data.verse.DisplayVerse
+import com.obey.app.theme.VerseReferenceStyle
+import com.obey.app.theme.VerseTextStyle
 import com.obey.app.theme.legibility.LegibilityPlan
 import com.obey.app.theme.legibility.TextTone
 
@@ -115,19 +117,14 @@ fun VerseBlock(
                     Text(
                         text = current.text,
                         color = textColour,
-                        fontSize = 17.sp,
-                        lineHeight = 17.sp * 1.6f,
-                        fontWeight = FontWeight.Light,
-                        style = LocalTextStyle.current.copy(shadow = lift),
+                        style = VerseTextStyle.copy(shadow = lift),
                         maxLines = MAX_LINES,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = current.reference.uppercase(),
-                        color = textColour.copy(alpha = 0.6f),
-                        fontSize = 12.sp,
-                        letterSpacing = 2.sp,
-                        style = LocalTextStyle.current.copy(shadow = lift),
+                        color = textColour.copy(alpha = 0.75f),
+                        style = VerseReferenceStyle.copy(shadow = lift),
                         modifier = Modifier.padding(top = 10.dp),
                     )
                 }
