@@ -127,6 +127,25 @@ class SettingsRepository(context: Context) {
     val showBattery: Flow<Boolean> = store.data.map { it[KEY_SHOW_BATTERY] ?: true }
     val use24HourClock: Flow<Boolean> = store.data.map { it[KEY_CLOCK_24H] ?: true }
 
+    // ---- language ----------------------------------------------------------
+
+    /**
+     * Chosen interface language, or null to follow the phone's own setting.
+     *
+     * The Bible translation is stored separately rather than derived, because a
+     * language can be selected before its pack finishes downloading — the UI
+     * switches immediately, the scripture follows when it arrives.
+     */
+    val languageTag: Flow<String?> = store.data.map { it[KEY_LANGUAGE_TAG] }
+
+    suspend fun setLanguageTag(tag: String) =
+        store.edit { it[KEY_LANGUAGE_TAG] = tag }.let {}
+
+    /** One-shot reads, for decisions that must not observe a later change. */
+    suspend fun languageTagOnce(): String? = languageTag.first()
+
+    suspend fun translationOnce(): String = translation.first()
+
     suspend fun setShowWeather(enabled: Boolean) =
         store.edit { it[KEY_SHOW_WEATHER] = enabled }.let {}
 
@@ -290,6 +309,7 @@ class SettingsRepository(context: Context) {
         private val KEY_SHOW_WEATHER = booleanPreferencesKey("show_weather")
         private val KEY_SHOW_CALENDAR = booleanPreferencesKey("show_calendar")
         private val KEY_SHOW_BATTERY = booleanPreferencesKey("show_battery")
+        private val KEY_LANGUAGE_TAG = stringPreferencesKey("language_tag")
         private val KEY_CLOCK_24H = booleanPreferencesKey("clock_24h")
         private val KEY_FOCUS_READ_MINUTES = intPreferencesKey("focus_read_minutes")
         private val KEY_FOCUS_WAIT_SECONDS = intPreferencesKey("focus_wait_seconds")

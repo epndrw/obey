@@ -280,6 +280,33 @@ Two non-obvious things it encodes:
   background it is blur with nothing to separate the text from, and it reads as
   a smudge.
 
+- **A language pack is a Bible, not an interface translation.** UI strings for
+  every language are bundled (225 strings is a few kB); only the ~8.5 MB Bible is
+  downloaded. Do not "optimise" by downloading strings.
+- **Nothing stores verse text.** `verse_corpus` and `saved_verses` hold
+  references and tag ids only, and `VerseRepository` builds the display
+  reference from the Bible file's own `books` table. That is why swapping the
+  Bible translates every quote, saved verse and reference for free, and why
+  topic preferences and reading progress survive a language switch untouched.
+  Keep it that way — the moment anything caches verse text, language switching
+  breaks.
+- **Pack builders must pass `localised_book_names=True`.** `build_bible_db.py`
+  defaults to canonical English book names; a Czech pack built without the flag
+  would leave every reference in the app reading "Philippians".
+- **One Bible file per translation** (`bible_<CODE>.db`), not many translations
+  in one file — that is what makes a language individually deletable.
+  `MAX_FAVOURITES`-style coupling: `BibleTextSource.DEFAULT_TRANSLATION` is the
+  permanent fallback and its file is never removable.
+- **Locale is applied by wrapping `attachBaseContext`**, not via AppCompat.
+  `attachBaseContext` is synchronous and DataStore is not, so the chosen tag is
+  mirrored into a one-key SharedPreferences (`AppLocale`) purely so it can be
+  read there. DataStore stays the source of truth.
+- **Public domain is verified per source, not per translation name.** getbible
+  labels Van Dyck and Louis Segond "permission granted to CrossWire", which does
+  not let *us* redistribute; eBible labels the same 1865 Van Dyck text public
+  domain. Take the text from the source that states PD, and record which source
+  in LICENSES.md.
+
 ## Known gaps in this scaffold
 - No launcher icon has been designed. `ic_launcher_foreground.xml` is a plain
   placeholder ring, not final branding.

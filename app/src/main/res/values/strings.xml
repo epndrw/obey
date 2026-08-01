@@ -277,4 +277,18 @@
     <string name="community_feedback_subject">Obey feedback</string>
     <string name="community_suggest_verse">Suggest a verse</string>
     <string name="community_verse_subject">Obey — verse suggestion</string>
+
+    <string name="sheet_language">Language</string>
+    <string name="language_title">Language</string>
+    <string name="language_intro">Choosing a language downloads its Bible. Your saved verses and chosen topics carry over.</string>
+    <string name="language_installed">Installed</string>
+    <string name="language_active">In use</string>
+    <string name="language_unpublished">Not yet available</string>
+    <string name="language_download">Download %1$s</string>
+    <string name="language_downloading">Downloading… %1$d%%</string>
+    <string name="language_downloading_unknown">Downloading…</string>
+    <string name="language_failed">Download failed. Tap to try again.</string>
+    <string name="language_delete">Remove download</string>
+    <string name="language_storage">Downloaded Bibles: %1$s</string>
+    <string name="language_needs_network">No connection. Connect and try again.</string>
 </resources>

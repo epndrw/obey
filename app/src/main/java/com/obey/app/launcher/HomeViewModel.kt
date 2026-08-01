@@ -10,6 +10,9 @@ import com.obey.app.data.apps.AppItem
 import com.obey.app.data.apps.AppRepository
 import com.obey.app.data.limits.FocusSettings
 import com.obey.app.data.limits.LimitStatus
+import com.obey.app.data.language.LanguagePack
+import com.obey.app.data.language.LanguageRepository
+import com.obey.app.data.language.LanguageRow
 import com.obey.app.data.limits.LimitsRepository
 import com.obey.app.data.reader.ReaderRepository
 import com.obey.app.data.reader.SavedVerse
@@ -66,6 +69,7 @@ sealed interface HomeMode {
     data object Blocking : HomeMode
     data object Clock : HomeMode
     data object Community : HomeMode
+    data object Language : HomeMode
 }
 
 class HomeViewModel(
@@ -74,6 +78,7 @@ class HomeViewModel(
     private val verseRepository: VerseRepository,
     private val limitsRepository: LimitsRepository,
     private val readerRepository: ReaderRepository,
+    private val languageRepository: LanguageRepository,
     private val backgroundCatalog: BackgroundCatalog,
     private val backgroundAnalyzer: BackgroundAnalyzer,
     weatherProvider: WeatherProvider,
@@ -288,6 +293,8 @@ class HomeViewModel(
 
     fun openClock() { _mode.value = HomeMode.Clock }
 
+    fun openLanguage() { _mode.value = HomeMode.Language }
+
     fun openCommunity() { _mode.value = HomeMode.Community }
 
     fun openSlotPicker(slotIndex: Int) {
@@ -322,6 +329,32 @@ class HomeViewModel(
 
     fun setUse24HourClock(enabled: Boolean) = viewModelScope.launch {
         settingsRepository.setUse24HourClock(enabled)
+    }
+
+    // ---- language ----------------------------------------------------------
+
+    val languageRows: StateFlow<List<LanguageRow>> = languageRepository.rows
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val _storageUsed = MutableStateFlow(0L)
+    val storageUsed: StateFlow<Long> = _storageUsed.asStateFlow()
+
+    fun refreshStorageUsed() = viewModelScope.launch {
+        _storageUsed.value = languageRepository.downloadedBytes()
+    }
+
+    /**
+     * Switch language. The caller supplies [onRelaunch] because changing the
+     * interface language means recreating the Activity, which only it can do.
+     */
+    fun selectLanguage(pack: LanguagePack, onRelaunch: () -> Unit) = viewModelScope.launch {
+        languageRepository.activate(pack)
+        onRelaunch()
+    }
+
+    fun deleteLanguage(pack: LanguagePack) = viewModelScope.launch {
+        languageRepository.delete(pack)
+        _storageUsed.value = languageRepository.downloadedBytes()
     }
 
     // ---- verse save / share -----------------------------------------------
@@ -653,6 +686,7 @@ class HomeViewModel(
                     verseRepository = container.verseRepository,
                     limitsRepository = container.limitsRepository,
                     readerRepository = container.readerRepository,
+                    languageRepository = container.languageRepository,
                     backgroundCatalog = container.backgroundCatalog,
                     backgroundAnalyzer = container.backgroundAnalyzer,
                     weatherProvider = container.weatherProvider,

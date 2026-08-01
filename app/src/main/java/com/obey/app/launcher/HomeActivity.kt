@@ -1,6 +1,7 @@
 package com.obey.app.launcher
 
 import android.content.Intent
+import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -49,6 +50,9 @@ import com.obey.app.settings.DataScreen
 import com.obey.app.settings.BlockingScreen
 import com.obey.app.settings.ClockScreen
 import com.obey.app.settings.CommunityScreen
+import com.obey.app.settings.LanguageScreen
+import com.obey.app.settings.formatBytes
+import androidx.activity.compose.LocalActivity
 import com.obey.app.settings.FocusScreen
 import com.obey.app.settings.HomeSettingsSheet
 import com.obey.app.settings.HomeSheetActions
@@ -98,6 +102,11 @@ class HomeActivity : ComponentActivity() {
     private fun isDrawerLaunch(intent: Intent): Boolean =
         !intent.hasCategory(Intent.CATEGORY_HOME) &&
             intent.hasCategory(Intent.CATEGORY_LAUNCHER)
+
+    /** Resources must resolve in the chosen language before anything inflates. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -193,6 +202,8 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int, settingsRequest:
     val showCalendar by viewModel.showCalendar.collectAsStateWithLifecycle()
     val showBattery by viewModel.showBattery.collectAsStateWithLifecycle()
     val use24HourClock by viewModel.use24HourClock.collectAsStateWithLifecycle()
+    val languageRows by viewModel.languageRows.collectAsStateWithLifecycle()
+    val storageUsed by viewModel.storageUsed.collectAsStateWithLifecycle()
     val batteryPercent by rememberBatteryPercent()
 
     // Re-read on the minute tick so an event that has just started drops off,
@@ -314,6 +325,7 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int, settingsRequest:
                 onOpenQuoteThemes = { sheetOpen = false; viewModel.openVersePriorities() },
                 onOpenBlocking = { sheetOpen = false; viewModel.openBlocking() },
                 onOpenClock = { sheetOpen = false; viewModel.openClock() },
+                onOpenLanguage = { sheetOpen = false; viewModel.openLanguage() },
                 onOpenSettings = { sheetOpen = false; viewModel.openSettings() },
                 onOpenCommunity = { sheetOpen = false; viewModel.openCommunity() },
                 onSwitchLauncher = {
@@ -493,6 +505,22 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int, settingsRequest:
         )
 
         HomeMode.Community -> CommunityScreen(onClose = viewModel::returnToIdle)
+
+        HomeMode.Language -> {
+            val activity = LocalActivity.current
+            LaunchedEffect(Unit) { viewModel.refreshStorageUsed() }
+            LanguageScreen(
+                rows = languageRows,
+                storageUsed = formatBytes(storageUsed),
+                onSelect = { pack ->
+                    // Recreating is what makes the whole interface, and every
+                    // date on it, redraw in the new language.
+                    viewModel.selectLanguage(pack) { activity?.recreate() }
+                },
+                onDelete = viewModel::deleteLanguage,
+                onClose = viewModel::returnToIdle,
+            )
+        }
 
         HomeMode.Focus -> FocusScreen(
             limits = limitStatuses,

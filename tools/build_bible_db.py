@@ -98,7 +98,16 @@ CREATE VIRTUAL TABLE verses_fts USING fts4(content="verses", text);
 """
 
 
-def build(source_path, code, out_path):
+def build(source_path, code, out_path, licence=None, localised_book_names=False):
+    """
+    Build a single-translation Bible database.
+
+    localised_book_names matters for anything but English. The app renders a
+    verse reference by looking the book name up out of this very table, which is
+    what makes "Filipským 4:13" appear once the Czech pack is installed. Writing
+    the canonical English name into a Czech pack would leave every reference in
+    the app stuck in English.
+    """
     with open(source_path, encoding="utf-8") as handle:
         payload = json.load(handle)
 
@@ -111,7 +120,7 @@ def build(source_path, code, out_path):
     db.execute(
         "INSERT INTO translations(code, name, language, license) VALUES (?,?,?,?)",
         (code, payload.get("translation", code), payload.get("language", "English"),
-         LICENSES.get(code, "UNKNOWN - verify before shipping")),
+         licence or LICENSES.get(code, "UNKNOWN - verify before shipping")),
     )
     translation_id = db.execute(
         "SELECT id FROM translations WHERE code = ?", (code,)
@@ -123,11 +132,16 @@ def build(source_path, code, out_path):
     for book in payload["books"]:
         number = int(book["nr"])
         osis, canonical_name, testament = BOOKS[number - 1]
+        book_name = canonical_name
+        if localised_book_names:
+            # getbible carries the book's name in the translation's own
+            # language; fall back to canonical only when it is absent.
+            book_name = (book.get("name") or "").strip() or canonical_name
 
         db.execute(
             "INSERT INTO books(translation_id, number, osis, name, testament) "
             "VALUES (?,?,?,?,?)",
-            (translation_id, number, osis, canonical_name, testament),
+            (translation_id, number, osis, book_name, testament),
         )
         book_id = db.execute(
             "SELECT id FROM books WHERE translation_id=? AND number=?",

@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import com.obey.app.launcher.AppLocale
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -52,6 +53,11 @@ class ReaderActivity : ComponentActivity() {
 
     private val viewModel: ReaderViewModel by viewModels {
         ReaderViewModel.factory((application as ObeyApplication).container)
+    }
+
+    /** Resources must resolve in the chosen language before anything inflates. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.wrap(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

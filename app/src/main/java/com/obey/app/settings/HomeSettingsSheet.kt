@@ -39,6 +39,7 @@ data class HomeSheetActions(
     val onOpenQuoteThemes: () -> Unit,
     val onOpenBlocking: () -> Unit,
     val onOpenClock: () -> Unit,
+    val onOpenLanguage: () -> Unit,
     val onOpenSettings: () -> Unit,
     val onOpenCommunity: () -> Unit,
     val onSwitchLauncher: () -> Unit,
@@ -117,6 +118,10 @@ fun HomeSettingsSheet(
             SheetRow(
                 label = stringResource(R.string.sheet_clock),
                 onClick = actions.onOpenClock,
+            )
+            SheetRow(
+                label = stringResource(R.string.sheet_language),
+                onClick = actions.onOpenLanguage,
             )
 
             SheetToggle(

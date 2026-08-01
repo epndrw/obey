@@ -1,0 +1,125 @@
+{
+  "_comment": "Generated metadata for downloadable Bible packs. Every translation here is public domain; the licence string is asserted by LanguagePackTest. url/sha256/sizeBytes are filled in by tools/build_language_pack.py once a pack is built and uploaded; an entry without them shows as 'not yet available' rather than offering a download that would fail.",
+  "packs": [
+    {
+      "languageTag": "en",
+      "translationCode": "WEB",
+      "endonym": "English",
+      "translationName": "World English Bible",
+      "licence": "Public domain",
+      "url": null,
+      "sha256": null,
+      "sizeBytes": 0
+    },
+    {
+      "languageTag": "cs",
+      "translationCode": "BKR",
+      "endonym": "Čeština",
+      "translationName": "Bible kralická (1613)",
+      "licence": "Public domain",
+      "url": null,
+      "sha256": null,
+      "sizeBytes": 0
+    },
+    {
+      "languageTag": "uk",
+      "translationCode": "UKR",
+      "endonym": "Українська",
+      "translationName": "Переклад Куліша (1871)",
+      "licence": "Public domain",
+      "url": null,
+      "sha256": null,
+      "sizeBytes": 0
+    },
+    {
+      "languageTag": "pl",
+      "translationCode": "PBG",
+      "endonym": "Polski",
+      "translationName": "Biblia Gdańska (1632)",
+      "licence": "Public domain",
+      "url": null,
+      "sha256": null,
+      "sizeBytes": 0
+    },
+    {
+      "languageTag": "ru",
+      "translationCode": "SYN",
+      "endonym": "Русский",
+      "translationName": "Синодальный перевод (1876)",
+      "licence": "Public domain",
+      "url": null,
+      "sha256": null,
+      "sizeBytes": 0
+    },
+    {
+      "languageTag": "de",
+      "translationCode": "LUT",
+      "endonym": "Deutsch",
+      "translationName": "Luther (1545)",
+      "licence": "Public domain",
+      "url": null,
+      "sha256": null,
+      "sizeBytes": 0
+    },
+    {
+      "languageTag": "fr",
+      "translationCode": "DBY",
+      "endonym": "Français",
+      "translationName": "Bible Darby",
+      "licence": "Public domain",
+      "url": null,
+      "sha256": null,
+      "sizeBytes": 0
+    },
+    {
+      "languageTag": "es",
+      "translationCode": "RVA",
+      "endonym": "Español",
+      "translationName": "Reina-Valera (1909)",
+      "licence": "Public domain",
+      "url": null,
+      "sha256": null,
+      "sizeBytes": 0
+    },
+    {
+      "languageTag": "pt",
+      "translationCode": "ALM",
+      "endonym": "Português",
+      "translationName": "Almeida (1819)",
+      "licence": "Public domain",
+      "url": null,
+      "sha256": null,
+      "sizeBytes": 0
+    },
+    {
+      "languageTag": "it",
+      "translationCode": "DIO",
+      "endonym": "Italiano",
+      "translationName": "Diodati (1649)",
+      "licence": "Public domain",
+      "url": null,
+      "sha256": null,
+      "sizeBytes": 0
+    },
+    {
+      "languageTag": "zh",
+      "translationCode": "CUS",
+      "endonym": "中文",
+      "translationName": "和合本 (1919)",
+      "licence": "Public domain",
+      "url": null,
+      "sha256": null,
+      "sizeBytes": 0
+    },
+    {
+      "languageTag": "ar",
+      "translationCode": "AVD",
+      "endonym": "العربية",
+      "translationName": "فان دايك (1865)",
+      "licence": "Public domain",
+      "url": null,
+      "sha256": null,
+      "sizeBytes": 0
+    }
+  ]
+}

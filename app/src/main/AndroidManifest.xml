@@ -50,6 +50,14 @@
     -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
+    <!--
+      Used for exactly one thing: fetching a language's Bible when the user
+      picks that language. No analytics, no ads, no background sync. Verses,
+      backgrounds and everything else are on-device.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
         android:name=".ObeyApplication"
         android:allowBackup="true"

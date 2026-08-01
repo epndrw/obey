@@ -5,6 +5,12 @@ import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import java.io.File
 
+private fun String.removePrefixOrNull(prefix: String): String? =
+    if (startsWith(prefix)) removePrefix(prefix) else null
+
+private fun String.removeSuffixOrNull(suffix: String): String? =
+    if (endsWith(suffix)) removeSuffix(suffix) else null
+
 /** One verse inside a chapter. */
 data class ChapterVerse(val number: Int, val text: String)
 
@@ -20,32 +26,64 @@ data class BibleBook(
 data class VerseRef(val bookNumber: Int, val chapter: Int, val verse: Int)
 
 /**
- * Read-only access to the bundled Bible.
+ * Read-only access to the Bible, in whichever language is installed.
  *
- * The asset is a pre-built SQLite file (books / chapters / verses + an FTS4
- * index). SQLite cannot read a compressed asset in place, so it is copied to the
- * app's database directory once on first launch and opened from there.
+ * One SQLite file per translation, named bible_<CODE>.db in the app's database
+ * directory. English is bundled as an asset and copied across on first launch;
+ * every other language arrives as a downloaded pack. Keeping them in separate
+ * files (rather than many translations in one) is what makes a language
+ * individually deletable, which is the whole point of downloading them.
  *
  * Deliberately not Room: the schema is fixed, shipped pre-populated, and
  * includes a virtual FTS table that Room would need awkward handling for.
  */
 class BibleTextSource(private val context: Context) {
 
-    private var database: SQLiteDatabase? = null
+    /** Open handles per translation code. Opened lazily, closed together. */
+    private val databases = mutableMapOf<String, SQLiteDatabase>()
 
-    private val databaseFile: File
-        get() = context.getDatabasePath(DATABASE_NAME)
+    fun databaseFile(translation: String): File =
+        context.getDatabasePath(fileNameFor(translation))
 
-    /** Copies the asset across if absent. Safe to call repeatedly. */
+    /** True once a language's Bible is present on disk and usable. */
+    fun isInstalled(translation: String): Boolean {
+        if (translation == DEFAULT_TRANSLATION) return ensureImported()
+        return databaseFile(translation).let { it.exists() && it.length() > 0 }
+    }
+
+    /** Every translation with a file on disk, English always included. */
+    fun installedTranslations(): List<String> {
+        val dir = databaseFile(DEFAULT_TRANSLATION).parentFile ?: return listOf(DEFAULT_TRANSLATION)
+        return dir.list().orEmpty()
+            .mapNotNull { name ->
+                name.removePrefixOrNull(FILE_PREFIX)?.removeSuffixOrNull(FILE_SUFFIX)
+            }
+            .plus(DEFAULT_TRANSLATION)
+            .distinct()
+    }
+
+    /** Frees the space a downloaded language occupies. English is never removable. */
+    fun deletePack(translation: String): Boolean {
+        if (translation == DEFAULT_TRANSLATION) return false
+        databases.remove(translation)?.takeIf { it.isOpen }?.close()
+        return databaseFile(translation).delete()
+    }
+
+    /** Copies the bundled English asset across if absent. Safe to call repeatedly. */
     fun ensureImported(): Boolean {
-        val target = databaseFile
+        val target = databaseFile(DEFAULT_TRANSLATION)
         if (target.exists() && target.length() > 0) return true
+
+        // Installs from before languages existed have the Bible under its old
+        // name. Move it rather than unpacking 8.5 MB again.
+        val legacy = context.getDatabasePath(LEGACY_DATABASE_NAME)
+        if (legacy.exists() && legacy.length() > 0 && legacy.renameTo(target)) return true
 
         return runCatching {
             target.parentFile?.mkdirs()
             // Copy to a temp file first so an interrupted copy can't leave a
             // truncated database that later looks "already imported".
-            val temp = File(target.parentFile, "$DATABASE_NAME.tmp")
+            val temp = File(target.parentFile, "${'$'}{target.name}.tmp")
             context.assets.open(ASSET_PATH).use { input ->
                 temp.outputStream().use { output -> input.copyTo(output) }
             }
@@ -57,21 +95,26 @@ class BibleTextSource(private val context: Context) {
         }
     }
 
-    private fun open(): SQLiteDatabase? {
-        database?.let { if (it.isOpen) return it }
-        if (!ensureImported()) return null
+    private fun open(translation: String): SQLiteDatabase? {
+        databases[translation]?.let { if (it.isOpen) return it else databases.remove(translation) }
+        if (translation == DEFAULT_TRANSLATION && !ensureImported()) return null
+        val file = databaseFile(translation)
+        if (!file.exists() || file.length() == 0L) return null
+
         return runCatching {
-            SQLiteDatabase.openDatabase(
-                databaseFile.absolutePath,
-                null,
-                SQLiteDatabase.OPEN_READONLY,
-            )
-        }.onFailure { Log.e(TAG, "Bible open failed", it) }
+            SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+        }.onFailure { Log.e(TAG, "Bible open failed for ${'$'}translation", it) }
             .getOrNull()
-            ?.also { database = it }
+            ?.also { databases[translation] = it }
     }
 
-    /** Joined text of a verse range, or null if the reference doesn't resolve. */
+    /**
+     * Joined text of a verse range, or null if the reference doesn't resolve.
+     *
+     * Falls back to English when the active translation has no such verse.
+     * Older translations occasionally omit a verse the curated corpus points at,
+     * and a blank home screen is far worse than a verse in the wrong language.
+     */
     fun textFor(
         bookNumber: Int,
         chapter: Int,
@@ -79,7 +122,19 @@ class BibleTextSource(private val context: Context) {
         verseEnd: Int,
         translation: String = DEFAULT_TRANSLATION,
     ): String? {
-        val db = open() ?: return null
+        rawTextFor(bookNumber, chapter, verseStart, verseEnd, translation)?.let { return it }
+        if (translation == DEFAULT_TRANSLATION) return null
+        return rawTextFor(bookNumber, chapter, verseStart, verseEnd, DEFAULT_TRANSLATION)
+    }
+
+    private fun rawTextFor(
+        bookNumber: Int,
+        chapter: Int,
+        verseStart: Int,
+        verseEnd: Int,
+        translation: String,
+    ): String? {
+        val db = open(translation) ?: return null
         return db.rawQuery(
             """
             SELECT v.text FROM verses v
@@ -106,7 +161,7 @@ class BibleTextSource(private val context: Context) {
         chapter: Int,
         translation: String = DEFAULT_TRANSLATION,
     ): List<ChapterVerse> {
-        val db = open() ?: return emptyList()
+        val db = open(translation) ?: return emptyList()
         return db.rawQuery(
             """
             SELECT v.verse, v.text FROM verses v
@@ -129,7 +184,7 @@ class BibleTextSource(private val context: Context) {
         bookNumber: Int,
         translation: String = DEFAULT_TRANSLATION,
     ): Int {
-        val db = open() ?: return 0
+        val db = open(translation) ?: return 0
         return db.rawQuery(
             """
             SELECT COUNT(*) FROM chapters c
@@ -143,7 +198,7 @@ class BibleTextSource(private val context: Context) {
 
     /** All books in canonical order, for the picker. */
     fun books(translation: String = DEFAULT_TRANSLATION): List<BibleBook> {
-        val db = open() ?: return emptyList()
+        val db = open(translation) ?: return emptyList()
         return db.rawQuery(
             """
             SELECT b.number, b.name, b.testament,
@@ -172,7 +227,7 @@ class BibleTextSource(private val context: Context) {
 
     /** Translations present in the bundled database. */
     fun translations(): List<String> {
-        val db = open() ?: return listOf(DEFAULT_TRANSLATION)
+        val db = open(DEFAULT_TRANSLATION) ?: return listOf(DEFAULT_TRANSLATION)
         return db.rawQuery("SELECT code FROM translations ORDER BY id", null).use { cursor ->
             buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
         }.ifEmpty { listOf(DEFAULT_TRANSLATION) }
@@ -189,7 +244,7 @@ class BibleTextSource(private val context: Context) {
         limit: Int = 500,
         translation: String = DEFAULT_TRANSLATION,
     ): List<VerseRef> {
-        val db = open() ?: return emptyList()
+        val db = open(translation) ?: return emptyList()
         val sanitised = query.trim().ifEmpty { return emptyList() }
         // FTS MATCH treats punctuation as syntax; quote so user input is literal.
         val matchArg = "\"${sanitised.replace("\"", "")}\"*"
@@ -215,9 +270,19 @@ class BibleTextSource(private val context: Context) {
         }.onFailure { Log.w(TAG, "FTS query failed for '$query'", it) }.getOrElse { emptyList() }
     }
 
-    /** Canonical display name for a book number, e.g. 50 -> "Philippians". */
+    /**
+     * Display name for a book number, in the active translation's language:
+     * 50 -> "Philippians", or "Filipským" once the Czech pack is installed.
+     * This is why references translate without a separate book-name table.
+     */
     fun bookName(bookNumber: Int, translation: String = DEFAULT_TRANSLATION): String? {
-        val db = open() ?: return null
+        rawBookName(bookNumber, translation)?.let { return it }
+        if (translation == DEFAULT_TRANSLATION) return null
+        return rawBookName(bookNumber, DEFAULT_TRANSLATION)
+    }
+
+    private fun rawBookName(bookNumber: Int, translation: String): String? {
+        val db = open(translation) ?: return null
         return db.rawQuery(
             """
             SELECT b.name FROM books b
@@ -229,13 +294,21 @@ class BibleTextSource(private val context: Context) {
     }
 
     fun close() {
-        database?.takeIf { it.isOpen }?.close()
-        database = null
+        databases.values.forEach { if (it.isOpen) it.close() }
+        databases.clear()
     }
 
     companion object {
         const val DEFAULT_TRANSLATION = "WEB"
-        private const val DATABASE_NAME = "bible.db"
+
+        /** bible_BKR.db, bible_WEB.db, … */
+        fun fileNameFor(translation: String): String = "$FILE_PREFIX$translation$FILE_SUFFIX"
+
+        private const val FILE_PREFIX = "bible_"
+        private const val FILE_SUFFIX = ".db"
+
+        /** What the single bundled Bible was called before languages existed. */
+        private const val LEGACY_DATABASE_NAME = "bible.db"
         private const val ASSET_PATH = "bible/bible.db"
         private const val TAG = "BibleTextSource"
     }

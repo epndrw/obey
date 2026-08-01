@@ -3,6 +3,8 @@ package com.obey.app.data
 import android.content.Context
 import com.obey.app.data.apps.AppRepository
 import com.obey.app.data.settings.SettingsRepository
+import com.obey.app.data.language.LanguageCatalogue
+import com.obey.app.data.language.LanguageRepository
 import com.obey.app.data.limits.LimitsRepository
 import com.obey.app.data.reader.ReaderRepository
 import com.obey.app.data.theme.BackgroundCatalog
@@ -57,6 +59,19 @@ class AppContainer(private val context: Context) {
             dao = database.readerDao(),
             themeDao = database.themeDao(),
             bible = bibleTextSource,
+        )
+    }
+
+    val languageCatalogue: LanguageCatalogue by lazy {
+        LanguageCatalogue(context.applicationContext)
+    }
+
+    val languageRepository: LanguageRepository by lazy {
+        LanguageRepository(
+            context = context.applicationContext,
+            catalogue = languageCatalogue,
+            bible = bibleTextSource,
+            settings = settingsRepository,
         )
     }
 
