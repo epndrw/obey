@@ -17,7 +17,7 @@
       "endonym": "Čeština",
       "translationName": "Bible kralická (1613)",
       "licence": "Public domain. Source getbible.net v2 (bkr).",
-      "url": "https://github.com/epndrw/obey/releases/download/packs-v1/bible_BKR.db.gz",
+      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_BKR.db.gz",
       "sha256": "754d78c2ea361a8a7e9a33e96ce5e83337c75f276ba57df8647288f2846d76c8",
       "sizeBytes": 3769598
     },
@@ -27,7 +27,7 @@
       "endonym": "Українська",
       "translationName": "Куліш і Пулюй (1871)",
       "licence": "Public domain. Kulish and Puliuj 1871; source eBible.org (ukr1871).",
-      "url": "https://github.com/epndrw/obey/releases/download/packs-v1/bible_UKR.db.gz",
+      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_UKR.db.gz",
       "sha256": "64fbc53132c87d60ec8661ba4bffdd7c185ed0841c12e33ceed57bfa274fc095",
       "sizeBytes": 4147819
     },
@@ -37,7 +37,7 @@
       "endonym": "Polski",
       "translationName": "Biblia Gdańska (1881)",
       "licence": "Public domain. Source getbible.net v2 (polgdanska).",
-      "url": "https://github.com/epndrw/obey/releases/download/packs-v1/bible_PBG.db.gz",
+      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_PBG.db.gz",
       "sha256": "542bd19b7d7410ee2eb0a53743b2cff67eca1f018e60a815f3c4182ec1dc1a10",
       "sizeBytes": 3770100
     },
@@ -47,7 +47,7 @@
       "endonym": "Русский",
       "translationName": "Синодальный перевод (1876)",
       "licence": "Public domain. Source getbible.net v2 (synodal).",
-      "url": "https://github.com/epndrw/obey/releases/download/packs-v1/bible_SYN.db.gz",
+      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_SYN.db.gz",
       "sha256": "2a42edeed87e97946e9079ed1f54c4c8399f9c02ea8c2ea59d276328b6b313ac",
       "sizeBytes": 3994745
     },
@@ -57,7 +57,7 @@
       "endonym": "Deutsch",
       "translationName": "Luther (1545)",
       "licence": "Public domain. Source getbible.net v2 (luther1545).",
-      "url": "https://github.com/epndrw/obey/releases/download/packs-v1/bible_LUT.db.gz",
+      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_LUT.db.gz",
       "sha256": "84a0a7d76cba4005acb204c372c50e5b55c67ce0c9ad1472cdda5f1a3b256e7d",
       "sizeBytes": 3622854
     },
@@ -67,7 +67,7 @@
       "endonym": "Français",
       "translationName": "Bible Darby",
       "licence": "Public domain. Source getbible.net v2 (darby).",
-      "url": "https://github.com/epndrw/obey/releases/download/packs-v1/bible_DBY.db.gz",
+      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_DBY.db.gz",
       "sha256": "93f1d65a0c356eba6dc0bb73fb123f6a849b5b086e32b29fa1c66208a63dc945",
       "sizeBytes": 3772426
     },
@@ -77,7 +77,7 @@
       "endonym": "Español",
       "translationName": "Sagradas Escrituras (1569)",
       "licence": "Public domain. Source getbible.net v2 (sse).",
-      "url": "https://github.com/epndrw/obey/releases/download/packs-v1/bible_SSE.db.gz",
+      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_SSE.db.gz",
       "sha256": "5bdd3ee56be6944dc644b552fc91db11b3efa4edd6f63589c63473e97a3fc0dc",
       "sizeBytes": 3554398
     },
@@ -87,7 +87,7 @@
       "endonym": "Português",
       "translationName": "Bíblia Portuguesa Mundial",
       "licence": "Public domain. Source eBible.org (porbrbsl).",
-      "url": "https://github.com/epndrw/obey/releases/download/packs-v1/bible_PBM.db.gz",
+      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_PBM.db.gz",
       "sha256": "deaa3b0c83b26c6a208e3d2d1063357e00eb08292c9f5d7615e4038681e5b045",
       "sizeBytes": 3684667
     },
@@ -97,7 +97,7 @@
       "endonym": "Italiano",
       "translationName": "Diodati (1649)",
       "licence": "Public domain. Source getbible.net v2 (giovanni).",
-      "url": "https://github.com/epndrw/obey/releases/download/packs-v1/bible_DIO.db.gz",
+      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_DIO.db.gz",
       "sha256": "584cab4a90357f1913aae0d35bb26b32de9ffce7ab628de565a72620be6c0dac",
       "sizeBytes": 3861723
     },
@@ -107,7 +107,7 @@
       "endonym": "中文",
       "translationName": "和合本 (1919)",
       "licence": "Public domain. Source getbible.net v2 (cus).",
-      "url": "https://github.com/epndrw/obey/releases/download/packs-v1/bible_CUS.db.gz",
+      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_CUS.db.gz",
       "sha256": "d537b03761c6e2898fada09c195571b852a244fe8a73f06a2677b1ea7d89b775",
       "sizeBytes": 3355011
     },
@@ -117,7 +117,7 @@
       "endonym": "العربية",
       "translationName": "فان دايك (1865)",
       "licence": "Public domain. Smith and Van Dyck 1865; source eBible.org (arb-vd).",
-      "url": "https://github.com/epndrw/obey/releases/download/packs-v1/bible_AVD.db.gz",
+      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_AVD.db.gz",
       "sha256": "9875e185583ea768de78f7c976cbc102af349a6f89c20de7a2474669aea06998",
       "sizeBytes": 4154701
     }
