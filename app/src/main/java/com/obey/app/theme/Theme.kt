@@ -38,6 +38,7 @@ fun ObeyTheme(
 ) {
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
+        typography = ObeyTypography,
         shapes = ObeyShapes,
         content = content,
     )

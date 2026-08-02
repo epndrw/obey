@@ -129,7 +129,7 @@ class VerseRepository(
 
         dao.recordShown(selection.verse.verseId, nowMillis, surface.name)
         dao.pruneHistoryBefore(nowMillis - HISTORY_RETENTION_DAYS * MILLIS_PER_DAY)
-        render(selection)
+        render(selection, settings.translation.first())
     }
 
     /** Rebuild a DisplayVerse for an already-recorded verse, without selecting. */
@@ -144,6 +144,7 @@ class VerseRepository(
                 tag = verse.tags.firstOrNull { it in tags },
                 relaxation = VerseSelection.Relaxation.NONE,
             ),
+            settings.translation.first(),
         )
     }
 
@@ -171,15 +172,23 @@ class VerseRepository(
             ?: return@withContext null
 
         dao.recordShown(selection.verse.verseId, nowMillis, surface.name)
-        render(selection)
+        render(selection, settings.translation.first())
     }
 
-    private fun render(selection: VerseSelection): DisplayVerse? {
+    /**
+     * @param translation which Bible to read the words out of. Passing this is
+     *   the whole reason a downloaded language changes the daily verse: the
+     *   corpus stores only a reference, so the text and the book name in the
+     *   reference both come from whichever Bible file is active. Omitting it
+     *   silently fell back to English and left the home screen in English no
+     *   matter which language was installed.
+     */
+    private fun render(selection: VerseSelection, translation: String): DisplayVerse? {
         val verse = selection.verse
         val text = bible.textFor(
-            verse.bookNumber, verse.chapter, verse.verseStart, verse.verseEnd,
+            verse.bookNumber, verse.chapter, verse.verseStart, verse.verseEnd, translation,
         ) ?: return null
-        val bookName = bible.bookName(verse.bookNumber) ?: verse.book
+        val bookName = bible.bookName(verse.bookNumber, translation) ?: verse.book
         return DisplayVerse(
             verseId = verse.verseId,
             reference = verse.reference(bookName),

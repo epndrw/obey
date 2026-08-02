@@ -328,6 +328,17 @@ Two non-obvious things it encodes:
   unfiled. The verses are what the user chose to keep; the folder is only how
   they filed them.
 
+- **VerseRepository must pass the active translation to BibleTextSource.** It
+  did not, so every lookup silently took the `"WEB"` default parameter and the
+  home verse stayed English no matter which language was installed. The
+  translation is also an input to the verse flow, so installing a pack redraws
+  the verse immediately instead of at the next rotation.
+- **Only the idle home sits on the wallpaper.** Every other surface is wrapped in
+  an opaque Surface in HomeRoot; over a photo, settings headings were unreadable.
+- **One typeface.** `ObeyTypography` overrides the family on the whole Material
+  set, because bespoke styles only cover the home screen and everything else
+  reads from `MaterialTheme.typography`. Do not reintroduce `FontFamily.Serif`.
+
 ## Known gaps in this scaffold
 - No launcher icon has been designed. `ic_launcher_foreground.xml` is a plain
   placeholder ring, not final branding.

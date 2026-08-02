@@ -1,6 +1,7 @@
 package com.obey.app.theme
 
 import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -88,3 +89,33 @@ val SheetCaptionStyle = TextStyle(
  */
 val WordmarkStyle = ClockStyle
 val OverlayLineStyle = StatusLineStyle
+
+
+/**
+ * Montserrat everywhere Material draws text.
+ *
+ * The bespoke styles above cover the home screen, but every settings page,
+ * dialog and bottom sheet reads from MaterialTheme.typography, which defaults to
+ * the platform serif/sans. That is why saved verses rendered in a different face
+ * from the home screen. Overriding the family on the default set keeps Material
+ * sizing and spacing while making the whole app one typeface.
+ */
+val ObeyTypography: Typography = Typography().run {
+    copy(
+        displayLarge = displayLarge.copy(fontFamily = Montserrat),
+        displayMedium = displayMedium.copy(fontFamily = Montserrat),
+        displaySmall = displaySmall.copy(fontFamily = Montserrat),
+        headlineLarge = headlineLarge.copy(fontFamily = Montserrat),
+        headlineMedium = headlineMedium.copy(fontFamily = Montserrat),
+        headlineSmall = headlineSmall.copy(fontFamily = Montserrat),
+        titleLarge = titleLarge.copy(fontFamily = Montserrat),
+        titleMedium = titleMedium.copy(fontFamily = Montserrat),
+        titleSmall = titleSmall.copy(fontFamily = Montserrat),
+        bodyLarge = bodyLarge.copy(fontFamily = Montserrat),
+        bodyMedium = bodyMedium.copy(fontFamily = Montserrat),
+        bodySmall = bodySmall.copy(fontFamily = Montserrat),
+        labelLarge = labelLarge.copy(fontFamily = Montserrat),
+        labelMedium = labelMedium.copy(fontFamily = Montserrat),
+        labelSmall = labelSmall.copy(fontFamily = Montserrat),
+    )
+}

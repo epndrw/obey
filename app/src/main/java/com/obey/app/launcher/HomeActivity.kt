@@ -363,6 +363,17 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int, settingsRequest:
         )
     }
 
+    // Only the idle home is meant to sit on the wallpaper. Every other surface
+    // is a page of text, and over a photo its headings were near-unreadable, so
+    // they all get an opaque background rather than each remembering to.
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = if (mode == HomeMode.Idle) {
+            Color.Transparent
+        } else {
+            MaterialTheme.colorScheme.background
+        },
+    ) {
     when (mode) {
         HomeMode.Idle -> IdleHome(
             now = now,
@@ -630,5 +641,6 @@ private fun HomeRoot(viewModel: HomeViewModel, resumeTick: Int, settingsRequest:
             onPerSurfaceChange = viewModel::setPerSurfaceCooldown,
             onClose = viewModel::openSettings,
         )
+    }
     }
 }

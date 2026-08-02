@@ -188,12 +188,19 @@ class HomeViewModel(
         // Recompute whenever the rotation bucket ticks over. `now` already emits
         // on minute boundaries, so this costs nothing extra.
         viewModelScope.launch {
-            combine(now, settingsRepository.verseSettings) { instant, settings ->
-                instant to settings
-            }.collect { (instant, _) ->
-                val millis = instant.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                _verse.value = verseRepository.currentVerse(VerseSurface.HOME, millis)
-            }
+            // Translation is an input here, not just a setting: installing a
+            // language must redraw the verse in it straight away rather than
+            // waiting for the next rotation, which could be an hour off.
+            combine(
+                now,
+                settingsRepository.verseSettings,
+                settingsRepository.translation,
+            ) { instant, _, _ -> instant }
+                .collect { instant ->
+                    val millis =
+                        instant.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    _verse.value = verseRepository.currentVerse(VerseSurface.HOME, millis)
+                }
         }
 
         // Background + legibility are recomputed only when the inputs change,
