@@ -96,12 +96,25 @@ class ReaderViewModel(
     init {
         viewModelScope.launch {
             _translations.value = readerRepository.translations()
-            _books.value = readerRepository.books(translation.value)
+            _books.value = readerRepository.books(activeTranslation())
         }
     }
 
+    /**
+     * The chosen translation, read so it is actually settled.
+     *
+     * NOT [translation].first(): that is a StateFlow seeded with
+     * DEFAULT_TRANSLATION, and first() returns whatever it holds right now —
+     * which at reader startup is still "WEB", because DataStore has not emitted
+     * the real value yet. ReaderActivity calls open() in onCreate, so reading
+     * the StateFlow there opened every chapter in English no matter the
+     * language. The cold DataStore flow's first() genuinely suspends until the
+     * stored value arrives.
+     */
+    private suspend fun activeTranslation(): String = settingsRepository.translation.first()
+
     fun open(bookNumber: Int, chapterNumber: Int, verse: Int?) = viewModelScope.launch {
-        val code = translation.first()
+        val code = activeTranslation()
         val content = readerRepository.chapter(bookNumber, chapterNumber, code) ?: return@launch
         _chapter.value = content
         _focusedVerse.value = verse
@@ -146,7 +159,7 @@ class ReaderViewModel(
         _books.value.firstOrNull { it.number == bookNumber }?.chapterCount ?: 1
 
     private suspend fun openSilently(bookNumber: Int, chapterNumber: Int) {
-        val code = translation.first()
+        val code = activeTranslation()
         val content = readerRepository.chapter(bookNumber, chapterNumber, code) ?: return
         _chapter.value = content
         _focusedVerse.value = null
@@ -181,7 +194,7 @@ class ReaderViewModel(
 
     private suspend fun refreshSaved() {
         _savedVerseIds.value = readerRepository
-            .savedVerses(translation.first())
+            .savedVerses(activeTranslation())
             .map { it.verseId }
             .toSet()
     }
