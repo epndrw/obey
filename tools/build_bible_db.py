@@ -19,6 +19,29 @@ import sqlite3
 import sys
 
 # Canonical 66-book order with OSIS ids. Book numbers match getbible's "nr".
+# Some getbible translations carry English book names even though the verses are
+# translated -- Polish polgdanska is one. The app renders every reference from
+# this table, so an English name here means "1 Peter 4" above Polish scripture.
+# Supply the names explicitly for those languages.
+BOOK_NAME_OVERRIDES = {
+    "pl": [
+        "Rodzaju", "Wyjścia", "Kapłańska", "Liczb", "Powtórzonego Prawa",
+        "Jozuego", "Sędziów", "Rut", "1 Samuela", "2 Samuela",
+        "1 Królewska", "2 Królewska", "1 Kronik", "2 Kronik", "Ezdrasza",
+        "Nehemiasza", "Estery", "Hioba", "Psalmy", "Przysłów",
+        "Kaznodziei", "Pieśń nad Pieśniami", "Izajasza", "Jeremiasza",
+        "Lamentacje", "Ezechiela", "Daniela", "Ozeasza", "Joela", "Amosa",
+        "Abdiasza", "Jonasza", "Micheasza", "Nahuma", "Habakuka",
+        "Sofoniasza", "Aggeusza", "Zachariasza", "Malachiasza",
+        "Mateusza", "Marka", "Łukasza", "Jana", "Dzieje Apostolskie",
+        "Rzymian", "1 Koryntian", "2 Koryntian", "Galatów", "Efezjan",
+        "Filipian", "Kolosan", "1 Tesaloniczan", "2 Tesaloniczan",
+        "1 Tymoteusza", "2 Tymoteusza", "Tytusa", "Filemona",
+        "Hebrajczyków", "Jakuba", "1 Piotra", "2 Piotra", "1 Jana",
+        "2 Jana", "3 Jana", "Judy", "Objawienie",
+    ],
+}
+
 BOOKS = [
     ("Gen", "Genesis", "OT"), ("Exod", "Exodus", "OT"), ("Lev", "Leviticus", "OT"),
     ("Num", "Numbers", "OT"), ("Deut", "Deuteronomy", "OT"), ("Josh", "Joshua", "OT"),
@@ -98,7 +121,8 @@ CREATE VIRTUAL TABLE verses_fts USING fts4(content="verses", text);
 """
 
 
-def build(source_path, code, out_path, licence=None, localised_book_names=False):
+def build(source_path, code, out_path, licence=None, localised_book_names=False,
+          book_name_language=None):
     """
     Build a single-translation Bible database.
 
@@ -145,8 +169,14 @@ def build(source_path, code, out_path, licence=None, localised_book_names=False)
         book_name = canonical_name
         if localised_book_names:
             # getbible carries the book's name in the translation's own
-            # language; fall back to canonical only when it is absent.
-            book_name = (book.get("name") or "").strip() or canonical_name
+            # language; fall back to canonical only when it is absent. Strip a
+            # stray BOM too -- one source begins its first name with U+FEFF,
+            # which renders as an invisible box before "创世记".
+            book_name = (book.get("name") or "").strip().lstrip("\ufeff") or canonical_name
+
+        override = BOOK_NAME_OVERRIDES.get(book_name_language)
+        if override:
+            book_name = override[number - 1]
 
         db.execute(
             "INSERT INTO books(translation_id, number, osis, name, testament) "

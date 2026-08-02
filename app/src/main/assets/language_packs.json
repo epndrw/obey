@@ -38,8 +38,8 @@
       "translationName": "Biblia Gdańska (1881)",
       "licence": "Public domain. Source getbible.net v2 (polgdanska).",
       "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_PBG.db.gz",
-      "sha256": "542bd19b7d7410ee2eb0a53743b2cff67eca1f018e60a815f3c4182ec1dc1a10",
-      "sizeBytes": 3770100
+      "sha256": "9895c7c856b96f6984817037dd19d2c78727e2a9e150c003c062f5e5bd68df8e",
+      "sizeBytes": 3770243
     },
     {
       "languageTag": "ru",
@@ -108,8 +108,8 @@
       "translationName": "和合本 (1919)",
       "licence": "Public domain. Source getbible.net v2 (cus).",
       "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_CUS.db.gz",
-      "sha256": "d537b03761c6e2898fada09c195571b852a244fe8a73f06a2677b1ea7d89b775",
-      "sizeBytes": 3355011
+      "sha256": "c82c4f5bb93d19abf5f0e14fec59b68cc2871fbfd47a237f002e4c34fa2cd3f6",
+      "sizeBytes": 3355012
     },
     {
       "languageTag": "ar",

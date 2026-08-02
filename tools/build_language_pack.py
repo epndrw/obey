@@ -62,6 +62,7 @@ def build_pack(source, code, language, name, licence):
 
     books, chapters, verses = build(
         source, code, db_path, licence=licence, localised_book_names=True,
+        book_name_language=language,
     )
     if books != 66:
         sys.exit(f"refusing to ship '{code}': {books} books, expected 66")
