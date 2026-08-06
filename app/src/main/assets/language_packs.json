@@ -13,23 +13,23 @@
     },
     {
       "languageTag": "cs",
-      "translationCode": "BKR",
+      "translationCode": "BKR_1910",
       "endonym": "Čeština",
-      "translationName": "Bible kralická (1613)",
-      "licence": "Public domain. Source getbible.net v2 (bkr).",
-      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_BKR.db.gz",
-      "sha256": "754d78c2ea361a8a7e9a33e96ce5e83337c75f276ba57df8647288f2846d76c8",
-      "sizeBytes": 3769598
+      "translationName": "Karafiátova revize (1910)",
+      "licence": "Public domain. Revision of Bible Kralická by Jan Karafiát (1910).",
+      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_BKR_1910.db.gz",
+      "sha256": "08929b68264643354c8754abee0b01c86cddc7dae1b3b787f41674677f26937b",
+      "sizeBytes": 3769549
     },
     {
       "languageTag": "uk",
-      "translationCode": "UKR",
+      "translationCode": "UKR_1903",
       "endonym": "Українська",
-      "translationName": "Куліш і Пулюй (1871)",
-      "licence": "Public domain. Kulish and Puliuj 1871; source eBible.org (ukr1871).",
-      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_UKR.db.gz",
-      "sha256": "64fbc53132c87d60ec8661ba4bffdd7c185ed0841c12e33ceed57bfa274fc095",
-      "sizeBytes": 4147819
+      "translationName": "Біблія Куліша (1903)",
+      "licence": "Public domain. Panteleimon Kulish, Ivan Pulyui, Ivan Nechuy-Levytsky (1903).",
+      "url": "https://raw.githubusercontent.com/epndrw/obey/main/packs/bible_UKR_1903.db.gz",
+      "sha256": "b3073526b929092f24ede6873cb7473c9915bc911f695367e23feec93fe43aa7",
+      "sizeBytes": 4140796
     },
     {
       "languageTag": "pl",
